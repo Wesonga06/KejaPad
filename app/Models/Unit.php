@@ -20,7 +20,7 @@ class Unit extends Model
     // Unit belongs to a property
     public function property()
     {
-        return $this->belongsTo(Property::class);
+        return $this->belongsTo(Property::class)->withTrashed();
     }
 
     // Unit has one active tenant

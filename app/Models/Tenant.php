@@ -41,7 +41,7 @@ class Tenant extends Model
     // Tenant belongs to a property
     public function property()
     {
-        return $this->belongsTo(Property::class);
+        return $this->belongsTo(Property::class)->withTrashed();
     }
 
     // Tenant belongs to a unit

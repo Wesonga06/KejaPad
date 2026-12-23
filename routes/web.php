@@ -161,6 +161,7 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])->name('properties.edit');
     Route::put('/properties/{property}', [PropertyController::class, 'update'])->name('properties.update');
     Route::delete('/properties/{property}', [PropertyController::class, 'destroy'])->name('properties.destroy');
+    Route::patch('/properties/{property}/restore', [PropertyController::class, 'restore'])->withTrashed()->name('properties.restore');
 
     // Unit Management
     Route::get('/properties/{property}/units', [UnitController::class, 'index'])->name('units.index');
@@ -337,42 +338,45 @@ Route::middleware(array_merge(['auth', 'role:caretaker'], $verified))->prefix('c
 // Tenant Routes
 Route::middleware(array_merge(['auth', 'role:tenant'], $verified))->prefix('tenant')->name('tenant.')->group(function () {
     Route::get('/dashboard', [TenantController::class, 'dashboard'])->name('dashboard');
-    Route::get('/payments', [TenantController::class, 'paymentHistory'])->name('payments');
     Route::get('/profile', [TenantController::class, 'profile'])->name('profile');
     Route::put('/profile', [TenantController::class, 'updateProfile'])->name('profile.update');
 
-    // Announcements
-    Route::get('/announcements', [TenantAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::middleware('tenant.linked')->group(function () {
+        Route::get('/payments', [TenantController::class, 'paymentHistory'])->name('payments');
 
-    // Maintenance
-    Route::get('/maintenance', [TenantMaintenanceController::class, 'index'])->name('maintenance.index');
-    Route::get('/maintenance/create', [TenantMaintenanceController::class, 'create'])->name('maintenance.create');
-    Route::post('/maintenance', [TenantMaintenanceController::class, 'store'])->name('maintenance.store');
-    Route::get('/maintenance/{maintenance}', [TenantMaintenanceController::class, 'show'])->name('maintenance.show');
+        // Announcements
+        Route::get('/announcements', [TenantAnnouncementController::class, 'index'])->name('announcements.index');
 
-    // M-Pesa Payments
-    Route::get('/pay/{rent}', [MpesaController::class, 'payPage'])->name('pay');
-    Route::post('/pay/{rent}/initiate', [MpesaController::class, 'initiate'])->name('pay.initiate');
-    Route::get('/pay/{rent}/pending', [MpesaController::class, 'pending'])->name('payment.pending');
-    Route::get('/payment/{payment}/status', [MpesaController::class, 'checkStatus'])->name('payment.status');
+        // Maintenance
+        Route::get('/maintenance', [TenantMaintenanceController::class, 'index'])->name('maintenance.index');
+        Route::get('/maintenance/create', [TenantMaintenanceController::class, 'create'])->name('maintenance.create');
+        Route::post('/maintenance', [TenantMaintenanceController::class, 'store'])->name('maintenance.store');
+        Route::get('/maintenance/{maintenance}', [TenantMaintenanceController::class, 'show'])->name('maintenance.show');
 
-    // Notice to Vacate
-    Route::get('/move-out', [TenantMoveOutController::class, 'index'])->name('move-out.index');
-    Route::get('/move-out/create', [TenantMoveOutController::class, 'create'])->name('move-out.create');
-    Route::post('/move-out', [TenantMoveOutController::class, 'store'])->name('move-out.store');
-    Route::get('/move-out/{moveOut}', [TenantMoveOutController::class, 'show'])->name('move-out.show');
-    Route::patch('/move-out/{moveOut}/cancel', [TenantMoveOutController::class, 'cancel'])->name('move-out.cancel');
+        // M-Pesa Payments
+        Route::get('/pay/{rent}', [MpesaController::class, 'payPage'])->name('pay');
+        Route::post('/pay/{rent}/initiate', [MpesaController::class, 'initiate'])->name('pay.initiate');
+        Route::get('/pay/{rent}/pending', [MpesaController::class, 'pending'])->name('payment.pending');
+        Route::get('/payment/{payment}/status', [MpesaController::class, 'checkStatus'])->name('payment.status');
 
-    // Deposit settlement review
-    Route::get('/settlement/{settlement}', [TenantSettlementController::class, 'show'])->name('settlement.show');
-    Route::post('/settlement/{settlement}/respond', [TenantSettlementController::class, 'respond'])->name('settlement.respond');
+        // Notice to Vacate
+        Route::get('/move-out', [TenantMoveOutController::class, 'index'])->name('move-out.index');
+        Route::get('/move-out/create', [TenantMoveOutController::class, 'create'])->name('move-out.create');
+        Route::post('/move-out', [TenantMoveOutController::class, 'store'])->name('move-out.store');
+        Route::get('/move-out/{moveOut}', [TenantMoveOutController::class, 'show'])->name('move-out.show');
+        Route::patch('/move-out/{moveOut}/cancel', [TenantMoveOutController::class, 'cancel'])->name('move-out.cancel');
 
-    // Security deposit
-    Route::get('/deposit', [TenantDepositController::class, 'show'])->name('deposit.show');
+        // Deposit settlement review
+        Route::get('/settlement/{settlement}', [TenantSettlementController::class, 'show'])->name('settlement.show');
+        Route::post('/settlement/{settlement}/respond', [TenantSettlementController::class, 'respond'])->name('settlement.respond');
 
-    // Property Passport (own unit, tenancy-related information only)
-    Route::get('/passport', [TenantPassportController::class, 'show'])->name('passport.show');
-    Route::post('/passport/inspections/{inspection}/acknowledge', [TenantPassportController::class, 'acknowledge'])->name('passport.inspections.acknowledge');
+        // Security deposit
+        Route::get('/deposit', [TenantDepositController::class, 'show'])->name('deposit.show');
+
+        // Property Passport (own unit, tenancy-related information only)
+        Route::get('/passport', [TenantPassportController::class, 'show'])->name('passport.show');
+        Route::post('/passport/inspections/{inspection}/acknowledge', [TenantPassportController::class, 'acknowledge'])->name('passport.inspections.acknowledge');
+    });
 });
 
 // Profile

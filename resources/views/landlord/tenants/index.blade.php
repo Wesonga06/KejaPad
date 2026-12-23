@@ -28,7 +28,7 @@
                     <option value="">All properties</option>
                     @foreach($properties as $property)
                         <option value="{{ $property->id }}" @selected(request('property_id') == $property->id)>
-                            {{ $property->name }}
+                            {{ $property->name }}{{ $property->trashed() ? ' (archived)' : '' }}
                         </option>
                     @endforeach
                 </select>

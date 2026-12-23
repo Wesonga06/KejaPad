@@ -54,7 +54,7 @@ class MaintenanceRequest extends Model
 
     public function property()
     {
-        return $this->belongsTo(Property::class);
+        return $this->belongsTo(Property::class)->withTrashed();
     }
 
     public function unit()
