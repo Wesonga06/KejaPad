@@ -13,7 +13,7 @@ collection. See `README.md` for the full overview. Roles: `super_admin`, `landlo
 ```sh
 php artisan test           # run the test suite
 vendor/bin/pint            # format code; run on the files you touch
-php artisan migrate        # migrations (MySQL in dev; SQLite for tests)
+php artisan migrate        # migrations (SQLite by default; MySQL in production)
 php artisan rent:mark-overdue
 ```
 
