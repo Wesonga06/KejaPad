@@ -28,7 +28,7 @@ archives it, so its tenant, rent and payment records are kept.
 Public registration is limited to `landlord`, `caretaker`, and `tenant`. A super admin
 must approve a new landlord before they can use the app. A tenant sees rent and
 tenancy pages only once their login is linked to a unit; landlords create that login
-when they add the tenant.
+when they add the tenant, or invite an account the tenant already has.
 
 ## Getting Started
 
@@ -150,6 +150,18 @@ monitor the scheduler's application logs for command failures.
 
 The rent schedule generates monthly records at 00:30 UTC on day 1; the other
 workflows run daily at their configured times in `routes/console.php`.
+
+## Current Limits
+
+- **M-Pesa** runs in sandbox mode until live credentials are set. All rent goes to one
+  shared shortcode; there are no payouts to individual landlords.
+- **Email and SMS** are not delivered until providers are configured. By default, email is
+  only written to the log.
+- **Moving a tenant to another unit** is not supported yet.
+- **Ending a tenancy** disables the tenant's login. An administrator must reactivate it before
+  the tenant can be invited to a new unit.
+
+Set `CONTACT_EMAIL` when deploying to show a contact address on the landing page.
 
 ## Useful Commands
 
