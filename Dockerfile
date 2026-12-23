@@ -1,5 +1,6 @@
 FROM node:24-alpine AS assets
 WORKDIR /app
+RUN apk upgrade --no-cache
 COPY package.json pnpm-lock.yaml .npmrc ./
 RUN corepack enable && pnpm install --frozen-lockfile
 COPY vite.config.js tailwind.config.js postcss.config.js ./
