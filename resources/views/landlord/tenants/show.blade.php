@@ -256,6 +256,13 @@
                     </div>
                 @endif
             </div>
+            @if($utilityCharges->isNotEmpty())
+                <div class="kp-card mt-3">
+                    <h2 class="kp-card-title mb-1">Utility charges</h2>
+                    <p class="text-muted small mb-3">Not included in the rent totals above.</p>
+                    @include('partials.utility-charges', ['charges' => $utilityCharges])
+                </div>
+            @endif
         </div>
 
         <div class="tab-pane fade {{ $activeTab === 'payments' ? 'show active' : '' }}" id="payments" role="tabpanel" aria-labelledby="tab-payments" tabindex="0">

@@ -6,6 +6,7 @@ use App\Http\Controllers\CaretakerController;
 use App\Http\Controllers\CaretakerHistoryController;
 use App\Http\Controllers\CaretakerInspectionController;
 use App\Http\Controllers\CaretakerMaintenanceController;
+use App\Http\Controllers\CaretakerMeterReadingController;
 use App\Http\Controllers\CaretakerPassportController;
 use App\Http\Controllers\CaretakerTurnoverController;
 use App\Http\Controllers\LandingController;
@@ -52,6 +53,8 @@ use App\Http\Controllers\TenantPassportController;
 use App\Http\Controllers\TenantSettlementController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UtilityChargeController;
+use App\Http\Controllers\UtilityController;
 use Illuminate\Support\Facades\Route;
 
 // Landing Page
@@ -277,6 +280,16 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::patch('/rent/{rent}/overdue', [RentController::class, 'markOverdue'])->name('rent.overdue');
     Route::post('/rent/generate-bulk', [RentController::class, 'generateBulk'])->name('rent.generate-bulk');
 
+    // Utilities
+    Route::get('/properties/{property}/utilities', [UtilityController::class, 'index'])->name('properties.utilities.index');
+    Route::post('/properties/{property}/utilities', [UtilityController::class, 'store'])->name('properties.utilities.store');
+    Route::get('/utilities', [UtilityChargeController::class, 'index'])->name('utilities.index');
+    Route::get('/utilities/{utility}/edit', [UtilityController::class, 'edit'])->name('utilities.edit');
+    Route::put('/utilities/{utility}', [UtilityController::class, 'update'])->name('utilities.update');
+    Route::delete('/utilities/{utility}', [UtilityController::class, 'destroy'])->name('utilities.destroy');
+    Route::post('/properties/{property}/utility-charges', [UtilityChargeController::class, 'store'])->name('utility-charges.store');
+    Route::delete('/utility-charges/{charge}', [UtilityChargeController::class, 'destroy'])->name('utility-charges.destroy');
+
     // Maintenance
     Route::get('/maintenance', [LandlordMaintenanceController::class, 'index'])->name('maintenance.index');
     Route::get('/maintenance/{maintenance}', [LandlordMaintenanceController::class, 'show'])->name('maintenance.show');
@@ -315,6 +328,10 @@ Route::middleware(array_merge(['auth', 'role:caretaker'], $verified))->prefix('c
     Route::post('/maintenance/{maintenance}/complete', [CaretakerMaintenanceController::class, 'submitCompletion'])->name('maintenance.complete');
     Route::post('/maintenance/{maintenance}/evidence', [CaretakerMaintenanceController::class, 'addEvidence'])->name('maintenance.evidence.store');
     Route::post('/maintenance/{maintenance}/correction', [CaretakerMaintenanceController::class, 'requestCorrection'])->name('maintenance.correction');
+
+    // Meter readings
+    Route::get('/meter-readings', [CaretakerMeterReadingController::class, 'index'])->name('meter-readings.index');
+    Route::post('/properties/{property}/meter-readings', [CaretakerMeterReadingController::class, 'store'])->name('meter-readings.store');
 
     // Own work history and metrics
     Route::get('/history', [CaretakerHistoryController::class, 'index'])->name('history.index');

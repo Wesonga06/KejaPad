@@ -21,9 +21,9 @@ archives it, so its tenant, rent and payment records are kept.
 | Role | Capabilities |
 | --- | --- |
 | `super_admin` | Manage users, review landlord applications, approve payment reversals, configure payments, SMS and system settings, view system reports |
-| `landlord` | Properties, units, tenants, rent, arrears, deposits, move-outs, turnovers, maintenance, caretakers, announcements, reports, M-Pesa payments |
-| `caretaker` | Handle maintenance for their properties, carry out move-out inspections and turnover tasks, update property passports, view announcements |
-| `tenant` | Pay rent (M-Pesa), view payment history and deposit, submit maintenance requests and notices to vacate, view announcements and their unit's passport |
+| `landlord` | Properties, units, tenants, rent, optional utility charges, arrears, deposits, move-outs, turnovers, maintenance, caretakers, announcements, reports, M-Pesa payments |
+| `caretaker` | Handle maintenance for their properties, enter meter readings, carry out move-out inspections and turnover tasks, update property passports, view announcements |
+| `tenant` | Pay rent (M-Pesa), view utility charges, payment history and deposit, submit maintenance requests and notices to vacate, view announcements and their unit's passport |
 
 Public registration is limited to `landlord`, `caretaker`, and `tenant`. A super admin
 must approve a new landlord before they can use the app. A tenant sees rent and
@@ -104,8 +104,8 @@ To add them yourself, run `php artisan db:seed`.
 | `caretaker` | caretaker@kejapad.test |
 | `tenant` | tenant@kejapad.test |
 
-This also creates a demo property, with the tenant linked to unit A1 and rent due for the
-current month. Running it again changes nothing. It creates no accounts when
+This also creates a demo property, with the tenant linked to unit A1, rent due for the
+current month, and water and garbage charges set up for that unit. Running it again changes nothing. It creates no accounts when
 `APP_ENV=production`, because the password is public.
 
 To promote an existing account to `super_admin` instead:
@@ -158,6 +158,8 @@ workflows run daily at their configured times in `routes/console.php`.
   shared shortcode; there are no payouts to individual landlords.
 - **Email and SMS** are not delivered until providers are configured. By default, email is
   only written to the log.
+- **Utility charges** can be set up, billed and shown to tenants, but payments for them
+  cannot be recorded yet. They are kept out of rent balances, arrears and reports.
 - **Moving a tenant to another unit** is not supported yet.
 
 Set `CONTACT_EMAIL` when deploying to show a contact address on the landing page.

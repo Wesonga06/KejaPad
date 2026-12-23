@@ -9,7 +9,7 @@
         <i class="bi bi-speedometer2"></i> Dashboard
     </a>
     <a href="{{ route('landlord.properties.index') }}"
-       class="nav-link {{ request()->routeIs('landlord.properties.*') ? 'active' : '' }}">
+       class="nav-link {{ request()->routeIs('landlord.properties.*') && ! request()->routeIs('landlord.properties.utilities.*') ? 'active' : '' }}">
         <i class="bi bi-buildings"></i> Properties
     </a>
     <a href="{{ route('landlord.tenants.index') }}"
@@ -19,6 +19,10 @@
     <a href="{{ route('landlord.rent.index') }}"
        class="nav-link {{ request()->routeIs('landlord.rent.*') ? 'active' : '' }}">
         <i class="bi bi-cash-coin"></i> Rent Payments
+    </a>
+    <a href="{{ route('landlord.utilities.index') }}"
+       class="nav-link {{ request()->routeIs('landlord.utilities.*', 'landlord.properties.utilities.*') ? 'active' : '' }}">
+        <i class="bi bi-droplet"></i> Utilities
     </a>
     <a href="{{ route('landlord.arrears.index') }}"
        class="nav-link {{ request()->routeIs('landlord.arrears.*') ? 'active' : '' }}">
@@ -131,6 +135,10 @@
     <a href="{{ route('caretaker.maintenance.index') }}"
        class="nav-link {{ request()->routeIs('caretaker.maintenance.*') ? 'active' : '' }}">
         <i class="bi bi-tools"></i> Maintenance
+    </a>
+    <a href="{{ route('caretaker.meter-readings.index') }}"
+       class="nav-link {{ request()->routeIs('caretaker.meter-readings.*') ? 'active' : '' }}">
+        <i class="bi bi-droplet"></i> Meter Readings
     </a>
     <a href="{{ route('caretaker.history.index') }}"
        class="nav-link {{ request()->routeIs('caretaker.history.*') ? 'active' : '' }}">

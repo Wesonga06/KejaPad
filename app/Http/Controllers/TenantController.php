@@ -34,6 +34,8 @@ class TenantController extends Controller
             ->where('year', date('Y'))
             ->first();
 
+        $utilityCharges = $tenant->utilityCharges()->forPeriod((int) date('n'), (int) date('Y'))->orderBy('name')->get();
+
         // Recent payment history
         $recentPayments = RentRecord::where('tenant_id', $tenant->id)
             ->whereIn('status', ['paid', 'partial', 'overdue'])
@@ -58,6 +60,7 @@ class TenantController extends Controller
         return view('tenant.dashboard', compact(
             'tenant',
             'currentRent',
+            'utilityCharges',
             'recentPayments',
             'totalOutstanding',
             'rentStatus',
@@ -81,10 +84,12 @@ class TenantController extends Controller
         $totalBalance = $summary['outstanding'];
         $ledger = $status->breakdown($tenant);
         $payments = $tenant->payments()->latest('payment_date')->latest('id')->paginate(15);
+        $utilityCharges = $tenant->utilityCharges()->orderByDesc('year')->orderByDesc('month')->orderBy('name')->paginate(15, ['*'], 'utilities_page')->withQueryString();
         $behaviour = $behaviour->indicators($tenant, now()->subMonths(6));
 
         return view('tenant.payments', compact(
             'tenant',
+            'utilityCharges',
             'payments',
             'totalRecords',
             'paidCount',

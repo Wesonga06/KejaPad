@@ -84,6 +84,30 @@
         </div>
     </div>
 
+    @if($utilityCharges->isNotEmpty())
+        <section class="kp-card mb-3" aria-labelledby="charges-heading">
+            <h2 class="kp-card-title mb-3" id="charges-heading">Billed for {{ date('F Y') }}</h2>
+            <div class="kp-row">
+                <div class="kp-row-main"><div class="kp-row-title">Rent</div></div>
+                <span>{{ $currentRent ? 'KES '.number_format((float) $currentRent->amount_due, 2) : 'Not billed yet' }}</span>
+            </div>
+            @foreach($utilityCharges as $charge)
+                <div class="kp-row">
+                    <div class="kp-row-main">
+                        <div class="kp-row-title">{{ $charge->name }}</div>
+                        <div class="kp-row-meta">{{ $charge->calculationLabel() }}</div>
+                    </div>
+                    <span>KES {{ number_format((float) $charge->amount, 2) }}</span>
+                </div>
+            @endforeach
+            <div class="kp-row">
+                <div class="kp-row-main"><div class="kp-row-title">Total billed</div></div>
+                <strong>KES {{ number_format((float) $currentRent?->amount_due + (float) $utilityCharges->sum('amount'), 2) }}</strong>
+            </div>
+            <p class="text-muted small mb-0 mt-2">The M-Pesa button pays rent only. Ask your landlord how to pay for utilities.</p>
+        </section>
+    @endif
+
     <div class="row g-3 mb-3">
         <div class="col-12 col-lg-6">
             <div class="kp-card h-100">

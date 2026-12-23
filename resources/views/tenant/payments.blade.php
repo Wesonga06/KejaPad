@@ -101,6 +101,16 @@
             </div>
         @endif
     </div>
+    @if($utilityCharges->isNotEmpty())
+        <div class="kp-card mb-3">
+            <h2 class="kp-card-title mb-1">Utility charges</h2>
+            <p class="text-muted small mb-3">Billed separately from the rent totals above. Ask your landlord how to pay for them.</p>
+            @include('partials.utility-charges', ['charges' => $utilityCharges])
+            @if($utilityCharges->hasPages())
+                <div class="mt-3">{{ $utilityCharges->links() }}</div>
+            @endif
+        </div>
+    @endif
     <div class="kp-card">
         <h2 class="kp-card-title mb-3">Transactions</h2>
         @if($payments->isEmpty())

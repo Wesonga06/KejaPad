@@ -35,6 +35,11 @@ class Unit extends Model
         return $this->hasMany(Tenant::class);
     }
 
+    public function utilities()
+    {
+        return $this->belongsToMany(Utility::class)->withTimestamps();
+    }
+
     // ============ Property Passport ============
 
     // Move-in and routine condition inspections recorded against this unit.

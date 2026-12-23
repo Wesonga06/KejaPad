@@ -244,6 +244,8 @@ class LandlordTenantController extends Controller
         $notices = $tenant->rentNotices()->latest('issued_at')->latest('id')->get();
         $payments = $tenant->payments()->with(['allocations.rentRecord', 'reversals'])->latest('payment_date')->latest('id')->take(50)->get();
 
+        $utilityCharges = $tenant->utilityCharges()->orderByDesc('year')->orderByDesc('month')->orderBy('name')->take(50)->get();
+
         $deposit = $tenant->securityDeposit;
         $activeMoveOut = $tenant->moveOutRequests()->whereNotIn('status', ['completed', 'rejected', 'cancelled'])->latest('submitted_at')->first();
 
@@ -254,6 +256,7 @@ class LandlordTenantController extends Controller
             'indicators',
             'notices',
             'payments',
+            'utilityCharges',
             'deposit',
             'activeMoveOut'
         ));

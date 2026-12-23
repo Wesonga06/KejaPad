@@ -78,6 +78,11 @@ class Tenant extends Model
         return $this->hasMany(RentRecord::class);
     }
 
+    public function utilityCharges()
+    {
+        return $this->hasMany(UtilityCharge::class);
+    }
+
     // Individual payment transactions recorded against this tenant
     public function payments()
     {

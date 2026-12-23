@@ -10,6 +10,7 @@ class RentGenerationService
 {
     public function __construct(
         protected RentAllocationService $allocation,
+        protected UtilityBillingService $utilities,
     ) {}
 
     /**
@@ -27,7 +28,7 @@ class RentGenerationService
         $dueDay = min(28, max(1, $dueDay ?? (int) config('rent.due_day', 3)));
         $dueDate = sprintf('%04d-%02d-%02d', $year, $month, $dueDay);
 
-        $query = Tenant::where('is_active', true)->with('unit');
+        $query = Tenant::where('is_active', true)->with('unit.utilities');
 
         if (! empty($propertyIds)) {
             $query->whereIn('property_id', $propertyIds);
@@ -72,6 +73,8 @@ class RentGenerationService
                     }
                 }
 
+                $this->utilities->billFixedForTenant($tenant, $month, $year);
+
                 if (config('rent.apply_credit', true)) {
                     $creditApplied += $this->allocation->applyTenantCredit($tenant);
                 }
@@ -113,6 +116,8 @@ class RentGenerationService
                 'status' => 'pending',
             ]
         );
+
+        $this->utilities->billFixedForTenant($tenant, $month, $year);
 
         if (config('rent.apply_credit', true)) {
             $this->allocation->applyTenantCredit($tenant);

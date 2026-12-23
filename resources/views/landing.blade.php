@@ -1,6 +1,6 @@
 @php
     $features = [
-        ['buildings', 'Properties and units', 'Track every block, unit, rent amount and vacancy.', 'wide'],
+        ['buildings', 'Properties and units', 'Track every block, unit, rent amount and vacancy. Add utility charges only to the units that need them.', 'wide'],
         ['phone', 'M-Pesa rent', 'Tenants pay by STK Push. The rent record updates when M-Pesa confirms.', 'lime'],
         ['people', 'Tenants', 'Profiles, emergency contacts and full payment history. Invite tenants who already have an account.', ''],
         ['tools', 'Repairs', 'Tenants report. Caretakers fix and add photos. Each unit keeps its condition history.', ''],

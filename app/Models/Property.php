@@ -37,6 +37,11 @@ class Property extends Model
         return $this->hasMany(Unit::class);
     }
 
+    public function utilities()
+    {
+        return $this->hasMany(Utility::class);
+    }
+
     public function tenants()
     {
         return $this->hasMany(Tenant::class);

@@ -6,6 +6,7 @@ use App\Models\Property;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\Utility;
 use App\Services\DepositService;
 use App\Services\RentGenerationService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -69,6 +70,11 @@ class DatabaseSeeder extends Seeder
                 'move_in_date' => now()->startOfMonth(),
                 'is_active' => true,
             ]);
+
+            $property->utilities()->create(['name' => 'Water', 'billing_type' => Utility::TYPE_METERED, 'rate' => 150, 'measure' => 'm³'])
+                ->units()->attach($unit);
+            $property->utilities()->create(['name' => 'Garbage', 'billing_type' => Utility::TYPE_FIXED, 'rate' => 300])
+                ->units()->attach($unit);
 
             $deposits->ensureForTenant($tenant);
             $rent->generateForTenant($tenant, now()->month, now()->year);
