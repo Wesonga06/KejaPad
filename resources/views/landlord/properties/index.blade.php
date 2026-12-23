@@ -6,7 +6,7 @@
     <div class="kp-page-header">
         <div>
             <h1 class="kp-page-title">Properties</h1>
-            <p class="kp-page-subtitle">Manage all your registered properties.</p>
+            <p class="kp-page-subtitle">{{ $showArchived ? 'Archived properties. Their tenant, rent and payment records are kept.' : 'Manage all your registered properties.' }}</p>
         </div>
         <div class="kp-page-actions">
             <a href="{{ route('landlord.properties.create') }}" class="btn btn-primary">
@@ -15,7 +15,19 @@
         </div>
     </div>
 
-    @if($properties->isEmpty())
+    @if($archivedCount > 0 || $showArchived)
+        <nav class="nav nav-pills kp-tabs mb-3" aria-label="Property list">
+            <a class="nav-link {{ $showArchived ? '' : 'active' }}" href="{{ route('landlord.properties.index') }}" @if(! $showArchived) aria-current="page" @endif>Current</a>
+            <a class="nav-link {{ $showArchived ? 'active' : '' }}" href="{{ route('landlord.properties.index', ['archived' => 1]) }}" @if($showArchived) aria-current="page" @endif>Archived ({{ $archivedCount }})</a>
+        </nav>
+    @endif
+
+    @if($properties->isEmpty() && $showArchived)
+        <div class="kp-card kp-empty">
+            <i class="bi bi-archive" aria-hidden="true"></i>
+            <p class="mb-0">No archived properties.</p>
+        </div>
+    @elseif($properties->isEmpty())
         <div class="kp-card kp-empty">
             <i class="bi bi-buildings"></i>
             <p class="mb-3">No properties yet. Add your first property to begin.</p>
@@ -55,8 +67,8 @@
                                 </p>
                             @endif
                         </div>
-                        <span class="badge {{ $property->status === 'active' ? 'kp-badge-success' : 'kp-badge-muted' }}">
-                            {{ ucfirst($property->status) }}
+                        <span class="badge {{ $property->status === 'active' && ! $property->trashed() ? 'kp-badge-success' : 'kp-badge-muted' }}">
+                            {{ $property->trashed() ? 'Archived' : ucfirst($property->status) }}
                         </span>
                     </div>
 
@@ -67,6 +79,13 @@
                     @endif
 
                     <div class="d-flex gap-2 mt-auto pt-2">
+                        @if($property->trashed())
+                        <a href="{{ route('landlord.tenants.index', ['property_id' => $property->id]) }}" class="btn btn-sm btn-outline-secondary flex-fill">Past tenants</a>
+                        <form method="POST" action="{{ route('landlord.properties.restore', $property) }}" class="flex-fill">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Restore</button>
+                        </form>
+                        @else
                         <a href="{{ route('landlord.units.index', $property) }}"
                             class="btn btn-sm btn-outline-secondary flex-fill">
                                 <i class="bi bi-door-open me-1"></i> Units
@@ -76,12 +95,13 @@
                                 <i class="bi bi-pencil me-1"></i> Edit
                         </a>
                         <form method="POST" action="{{ route('landlord.properties.destroy', $property) }}"
-                              onsubmit="return confirm('Delete this property?')">
+                              onsubmit="return confirm('Archive this property? It leaves your lists, but its tenant, rent and payment records are kept.')">
                             @csrf @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                <i class="bi bi-trash"></i>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Archive {{ $property->name }}" title="Archive">
+                                <i class="bi bi-archive" aria-hidden="true"></i>
                             </button>
                         </form>
+                        @endif
                     </div>
                 </div>
             </div>

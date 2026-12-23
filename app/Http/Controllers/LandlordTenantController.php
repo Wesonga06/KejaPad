@@ -56,7 +56,7 @@ class LandlordTenantController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $properties = Property::where('user_id', auth()->id())->orderBy('name')->get();
+        $properties = Property::withTrashed()->where('user_id', auth()->id())->orderBy('name')->get();
 
         return view('landlord.tenants.index', compact('tenants', 'properties'));
     }

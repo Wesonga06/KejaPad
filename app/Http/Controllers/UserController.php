@@ -180,6 +180,10 @@ class UserController extends Controller
             return back()->with('error', 'You cannot delete the last active super administrator.');
         }
 
+        if ($user->properties()->withTrashed()->exists()) {
+            return back()->with('error', 'This landlord has property records, so the account cannot be deleted. Deactivate it instead.');
+        }
+
         $email = $user->email;
         $user->delete();
 

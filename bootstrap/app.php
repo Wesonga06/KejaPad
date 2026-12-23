@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureLandlordApproved;
+use App\Http\Middleware\EnsureTenantHasTenancy;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'landlord.approved' => EnsureLandlordApproved::class,
+            'tenant.linked' => EnsureTenantHasTenancy::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [
