@@ -16,8 +16,8 @@
         <div class="col-12 col-md-6">
             <div class="stat-card h-100">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="stat-icon" style="background:rgba(89,38,200,0.08);">
-                        <i class="bi bi-cash-stack" style="color:#5926C8;"></i>
+                    <div class="stat-icon" style="background:var(--kp-tint-accent);">
+                        <i class="bi bi-cash-stack" style="color:var(--kp-accent);"></i>
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Rent Collection Report</h6>
@@ -51,8 +51,8 @@
         <div class="col-12 col-md-6">
             <div class="stat-card h-100">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="stat-icon" style="background:rgba(244,197,66,0.18);">
-                        <i class="bi bi-exclamation-triangle" style="color:#b7791f;"></i>
+                    <div class="stat-icon" style="background:var(--kp-tint-warning);">
+                        <i class="bi bi-exclamation-triangle" style="color:var(--kp-warning);"></i>
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Outstanding Balances</h6>
@@ -86,8 +86,8 @@
         <div class="col-12 col-md-6">
             <div class="stat-card h-100">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="stat-icon" style="background:rgba(22,134,83,0.12);">
-                        <i class="bi bi-door-open" style="color:#168653;"></i>
+                    <div class="stat-icon" style="background:var(--kp-tint-success);">
+                        <i class="bi bi-door-open" style="color:var(--kp-success);"></i>
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Occupancy Report</h6>
@@ -121,8 +121,8 @@
         <div class="col-12 col-md-6">
             <div class="stat-card h-100">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="stat-icon" style="background:rgba(233,155,32,0.14);">
-                        <i class="bi bi-tools" style="color:#E99B20;"></i>
+                    <div class="stat-icon" style="background:var(--kp-tint-warning);">
+                        <i class="bi bi-tools" style="color:var(--kp-warning);"></i>
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Maintenance Report</h6>

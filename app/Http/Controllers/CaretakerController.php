@@ -17,7 +17,14 @@ class CaretakerController extends Controller
             ->where('status', 'in_progress')->count();
         $resolvedCount = MaintenanceRequest::visibleToCaretaker($user)
             ->where('status', 'resolved')->count();
-        $totalCount = MaintenanceRequest::visibleToCaretaker($user)->count();
+
+        $openTasks = MaintenanceRequest::visibleToCaretaker($user)
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->with(['property', 'unit'])
+            ->orderByRaw("CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END")
+            ->oldest()
+            ->take(5)
+            ->get();
 
         $inspectionBase = MoveOutInspection::where('caretaker_id', $user->id);
 
@@ -41,7 +48,7 @@ class CaretakerController extends Controller
             'pendingCount',
             'inProgressCount',
             'resolvedCount',
-            'totalCount',
+            'openTasks',
             'pendingInspections',
             'upcomingInspections'
         ));

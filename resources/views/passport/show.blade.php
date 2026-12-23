@@ -53,16 +53,12 @@
 
 <div class="kp-page-header">
     <div>
-        <h1 class="kp-page-title">{{ $unit->unit_number }} · {{ $property->name }}</h1>
+        <h2 class="kp-page-title">{{ $property->name }}, Unit {{ $unit->unit_number }}</h2>
         <p class="kp-page-subtitle">
             <i class="bi bi-geo-alt me-1"></i>{{ $property->location }}
             &middot; <span class="text-muted">Passport</span> <strong>{{ $unit->passportCode() }}</strong>
             &middot;
-            @if($isTenant || $isSuper)
                 <span class="kp-badge {{ $unit->statusBadgeClass() }}">{{ ucfirst($unit->status) }}</span>
-            @else
-                <span class="kp-badge {{ $unit->statusBadgeClass() }}">{{ ucfirst($unit->status) }}</span>
-            @endif
         </p>
     </div>
     <div class="kp-page-actions">
@@ -84,60 +80,48 @@
     </div>
 @endif
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-3">
     <div class="col-6 col-md-3">
-        <div class="kp-card kp-kpi">
-            <div class="kp-kpi-top">
-                <div class="kp-kpi-icon purple"><i class="bi bi-clipboard-check"></i></div>
-            </div>
-            <div class="kp-kpi-value">{{ $overview['counts']['inspections'] }}</div>
+        <div class="kp-card kp-kpi h-100">
             <p class="kp-kpi-label">Inspections recorded</p>
+            <div class="kp-kpi-value mb-0">{{ $overview['counts']['inspections'] }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kp-card kp-kpi">
-            <div class="kp-kpi-top">
-                <div class="kp-kpi-icon red"><i class="bi bi-tools"></i></div>
-            </div>
-            <div class="kp-kpi-value">{{ $condition['open_maintenance']->count() }}</div>
+        <div class="kp-card kp-kpi h-100">
             <p class="kp-kpi-label">Open maintenance</p>
+            <div class="kp-kpi-value mb-0">{{ $condition['open_maintenance']->count() }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kp-card kp-kpi">
-            <div class="kp-kpi-top">
-                <div class="kp-kpi-icon gold"><i class="bi bi-file-earmark-text"></i></div>
-            </div>
-            <div class="kp-kpi-value">{{ $overview['counts']['documents'] }}</div>
+        <div class="kp-card kp-kpi h-100">
             <p class="kp-kpi-label">Documents</p>
+            <div class="kp-kpi-value mb-0">{{ $overview['counts']['documents'] }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kp-card kp-kpi">
-            <div class="kp-kpi-top">
-                <div class="kp-kpi-icon green"><i class="bi bi-calendar-check"></i></div>
-            </div>
-            <div class="kp-kpi-value" style="font-size:1rem;">
+        <div class="kp-card kp-kpi h-100">
+            <p class="kp-kpi-label">Last inspection</p>
+            <div class="kp-kpi-value mb-0">
                 {{ $condition['last_inspection_date'] ? \Illuminate\Support\Carbon::parse($condition['last_inspection_date'])->format('d M Y') : 'Not yet recorded' }}
             </div>
-            <p class="kp-kpi-label">Last inspection</p>
         </div>
     </div>
 </div>
 
-<ul class="nav nav-pills kp-tabs mb-4">
+<ul class="nav nav-pills kp-tabs mb-3" aria-label="Passport sections">
     @foreach($navTabs as $key => $label)
         <li class="nav-item">
-            <a class="nav-link {{ $tab === $key ? 'active' : '' }}" href="{{ $showUrl($key) }}">{{ $label }}</a>
+            <a class="nav-link {{ $tab === $key ? 'active' : '' }}" href="{{ $showUrl($key) }}" @if($tab === $key) aria-current="page" @endif>{{ $label }}</a>
         </li>
     @endforeach
 </ul>
 
 {{-- ==================== OVERVIEW ==================== --}}
 @if($tab === 'overview')
-    <div class="row g-4">
+    <div class="row g-3">
         <div class="col-12 col-xl-8">
-            <div class="kp-card mb-4">
+            <div class="kp-card mb-3">
                 <div class="kp-card-header"><h2 class="kp-card-title">Unit details</h2></div>
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -165,7 +149,7 @@
                 </div>
             </div>
 
-            <div class="kp-card mb-4">
+            <div class="kp-card mb-3">
                 <div class="kp-card-header"><h2 class="kp-card-title">Current tenancy</h2></div>
                 @if($overview['active_tenant'])
                     <div class="row g-3">
@@ -179,7 +163,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="text-muted small">Phone</div>
-                            <div class="fw-semibold">{{ $isTenant ? ($overview['active_tenant']->phone ?? '—') : ($overview['active_tenant']->phone ?? '—') }}</div>
+                            <div class="fw-semibold">{{ $overview['active_tenant']->phone ?? '—' }}</div>
                         </div>
                     </div>
                 @else
@@ -234,7 +218,7 @@
             </div>
 
             @if($isLandlord)
-                <div class="kp-card mt-4">
+                <div class="kp-card mt-3">
                     <div class="kp-card-header"><h2 class="kp-card-title">Record condition assessment</h2></div>
                     <p class="text-muted" style="font-size:0.85rem;">
                         Assessments are your summary judgement and are kept separate from factual inspection findings.
@@ -269,7 +253,7 @@
         </div>
 
         <div class="col-12 col-xl-4">
-            <div class="kp-card mb-4">
+            <div class="kp-card mb-3">
                 <div class="kp-card-header"><h2 class="kp-card-title">Recent activity</h2></div>
                 @include('passport.partials.timeline', ['events' => $recentActivity, 'categoryIcons' => $categoryIcons, 'compact' => true])
             </div>
@@ -297,7 +281,7 @@
 
 {{-- ==================== HISTORY ==================== --}}
 @if($tab === 'history')
-    <div class="kp-card mb-4">
+    <div class="kp-card mb-3">
         <form method="GET" action="{{ route($mode === 'landlord' ? 'landlord.passport.show' : ($mode === 'caretaker' ? 'caretaker.passport.show' : ($mode === 'tenant' ? 'tenant.passport.show' : 'super_admin.passports.show')), $mode === 'landlord' ? [$property, $unit] : ($mode === 'caretaker' ? [$unit] : ($mode === 'super_admin' ? [$unit] : []))) }}" class="row g-2 align-items-end">
             <input type="hidden" name="tab" value="history">
             <div class="col-md-3">
@@ -336,7 +320,7 @@
 {{-- ==================== INSPECTIONS ==================== --}}
 @if($tab === 'inspections')
     @if($canManage)
-        <div class="kp-card mb-4">
+        <div class="kp-card mb-3">
             <div class="kp-card-header"><h2 class="kp-card-title">Start a new inspection</h2></div>
             <form method="POST" action="{{ $isLandlord ? route('landlord.passport.inspections.store', [$property, $unit]) : route('caretaker.passport.inspections.store', $unit) }}" class="row g-2 align-items-end">
                 @csrf
@@ -360,7 +344,7 @@
     @endif
 
     @if($comparison)
-        <div class="kp-card mb-4">
+        <div class="kp-card mb-3">
             <div class="kp-card-header">
                 <h2 class="kp-card-title">Move-in vs move-out comparison</h2>
                 <span class="kp-card-subtitle">Matched by checklist item</span>
@@ -370,7 +354,7 @@
                 A difference between inspections is not, by itself, proof the tenant caused damage. Review the evidence and record your decision.
             </div>
             <div class="table-responsive">
-                <table class="table table-sm align-middle">
+                <table class="table kp-stack table-sm align-middle">
                     <thead>
                         <tr>
                             <th>Item</th>
@@ -382,13 +366,13 @@
                     <tbody>
                         @foreach($comparison as $row)
                             <tr>
-                                <td>
+                                <td data-label="Item">
                                     <span class="text-muted small d-block">{{ $row['category'] }}</span>
                                     {{ $row['label'] }}
                                 </td>
-                                <td>{{ $row['move_in_label'] }}</td>
-                                <td>{{ $row['move_out_label'] }}</td>
-                                <td>
+                                <td data-label="Move-in">{{ $row['move_in_label'] }}</td>
+                                <td data-label="Move-out">{{ $row['move_out_label'] }}</td>
+                                <td data-label="Changed?">
                                     @if($row['changed'])
                                         <span class="kp-badge kp-badge-warning">Changed</span>
                                     @else
@@ -420,7 +404,7 @@
                     @endif
                     @if($inspectionUrl($inspection))
                         <a href="{{ $inspectionUrl($inspection) }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-box-arrow-up-right"></i>
+                            Open
                         </a>
                     @endif
                 </div>
@@ -503,7 +487,7 @@
     <div class="kp-card">
         <div class="kp-card-header">
             <h2 class="kp-card-title">Maintenance history</h2>
-            <span class="kp-card-subtitle">Reuses the existing maintenance records</span>
+            
         </div>
         @if($maintenance->isEmpty())
             <div class="kp-empty">
@@ -512,7 +496,7 @@
             </div>
         @else
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table kp-stack table-hover align-middle">
                     <thead>
                         <tr>
                             <th>Issue</th>
@@ -527,13 +511,13 @@
                     <tbody>
                         @foreach($maintenance as $request)
                             <tr>
-                                <td class="fw-semibold">{{ $request->title ?: '—' }}</td>
-                                <td>{{ $request->categoryLabel() }}</td>
-                                <td><span class="kp-badge kp-badge-{{ $request->priorityColor() === 'secondary' ? 'muted' : $request->priorityColor() }}">{{ ucfirst($request->priority) }}</span></td>
-                                <td><span class="kp-badge kp-badge-{{ $request->statusColor() === 'secondary' ? 'muted' : ($request->statusColor() === 'info' ? 'purple' : $request->statusColor()) }}">{{ ucfirst(str_replace('_', ' ', $request->status)) }}</span></td>
-                                <td>{{ optional($request->created_at)->format('d M Y') }}</td>
-                                <td>{{ $request->assignedTo->name ?? '—' }}</td>
-                                <td>{{ $request->resolved_at ? \Illuminate\Support\Carbon::parse($request->resolved_at)->format('d M Y') : '—' }}</td>
+                                <td data-label="Issue" class="fw-semibold">{{ $request->title ?: '—' }}</td>
+                                <td data-label="Category">{{ $request->categoryLabel() }}</td>
+                                <td data-label="Priority"><span class="kp-badge kp-badge-{{ $request->priorityColor() === 'secondary' ? 'muted' : $request->priorityColor() }}">{{ ucfirst($request->priority) }}</span></td>
+                                <td data-label="Status"><span class="kp-badge kp-badge-{{ $request->statusColor() === 'secondary' ? 'muted' : ($request->statusColor() === 'info' ? 'purple' : $request->statusColor()) }}">{{ ucfirst(str_replace('_', ' ', $request->status)) }}</span></td>
+                                <td data-label="Reported">{{ optional($request->created_at)->format('d M Y') }}</td>
+                                <td data-label="Assigned">{{ $request->assignedTo->name ?? '—' }}</td>
+                                <td data-label="Resolved">{{ $request->resolved_at ? \Illuminate\Support\Carbon::parse($request->resolved_at)->format('d M Y') : '—' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -546,7 +530,7 @@
 {{-- ==================== DOCUMENTS ==================== --}}
 @if($tab === 'documents')
     @if($canManage)
-        <div class="kp-card mb-4">
+        <div class="kp-card mb-3">
             <div class="kp-card-header"><h2 class="kp-card-title">Upload document or evidence</h2></div>
             <form method="POST" enctype="multipart/form-data"
                   action="{{ $isLandlord ? route('landlord.passport.documents.store', [$property, $unit]) : route('caretaker.passport.documents.store', $unit) }}">
@@ -599,7 +583,7 @@
             </div>
         @else
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table kp-stack table-hover align-middle">
                     <thead>
                         <tr>
                             <th>Title</th>
@@ -613,27 +597,27 @@
                     <tbody>
                         @foreach($documents as $document)
                             <tr>
-                                <td class="fw-semibold">{{ $document->title }}</td>
-                                <td>{{ $document->typeLabel() }}</td>
-                                <td>
+                                <td data-label="Title" class="fw-semibold">{{ $document->title }}</td>
+                                <td data-label="Type">{{ $document->typeLabel() }}</td>
+                                <td data-label="Visibility">
                                     @if($document->isTenantVisible())
                                         <span class="kp-badge kp-badge-purple">Shared with tenant</span>
                                     @else
                                         <span class="kp-badge kp-badge-muted">Landlord only</span>
                                     @endif
                                 </td>
-                                <td>{{ optional($document->created_at)->format('d M Y') }}</td>
-                                <td>{{ $document->uploadedBy->name ?? '—' }}</td>
+                                <td data-label="Uploaded">{{ optional($document->created_at)->format('d M Y') }}</td>
+                                <td data-label="By">{{ $document->uploadedBy->name ?? '—' }}</td>
                                 <td class="text-end">
                                     <div class="d-flex gap-2 justify-content-end">
-                                        <a href="{{ route('passport.documents.download', $document) }}" class="btn btn-sm btn-outline-primary">
+                                        <a href="{{ route('passport.documents.download', $document) }}" class="btn btn-sm btn-outline-primary" aria-label="Download {{ $document->title }}">
                                             <i class="bi bi-download"></i>
                                         </a>
                                         @if($isLandlord)
                                             <form method="POST" action="{{ route('landlord.passport.documents.destroy', $document) }}"
                                                   onsubmit="return confirm('Remove this document?')">
                                                 @csrf @method('DELETE')
-                                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                                <button class="btn btn-sm btn-outline-danger" aria-label="Remove {{ $document->title }}"><i class="bi bi-trash"></i></button>
                                             </form>
                                         @endif
                                     </div>
@@ -647,19 +631,3 @@
     </div>
 @endif
 @endsection
-
-@push('styles')
-<style>
-    .kp-tabs .nav-link {
-        border-radius: 10px;
-        color: var(--kp-muted);
-        font-weight: 600;
-        font-size: 0.86rem;
-        padding: 8px 16px;
-    }
-    .kp-tabs .nav-link.active {
-        background: var(--kp-royal);
-        color: #fff;
-    }
-</style>
-@endpush

@@ -57,7 +57,7 @@
                             </div>
                         </div>
 
-                        <div class="alert" style="background: rgba(89,38,200,0.06); border:1px solid rgba(89,38,200,0.16); color: var(--kp-text); font-size:0.85rem;">
+                        <div class="alert" style="background: var(--kp-tint-accent); border:1px solid var(--kp-border); color: var(--kp-text); font-size:0.85rem;">
                             The invitation code is single-use and expires automatically
                             ({{ (int) config('tenancy.invitation_expiry_days', 7) }} days). The caretaker must enter it on the registration form.
                         </div>

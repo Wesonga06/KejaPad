@@ -25,8 +25,8 @@
                     <strong>{{ $earliest->format('d M Y') }}</strong>.
                 </div>
 
-                <div class="p-3 mb-3 rounded-3" style="background:#FDF2F2;border-left:4px solid #DC4545;">
-                    <h2 class="h6 fw-bold mb-2" style="color:#DC4545;letter-spacing:0.04em;">NOTICE TO VACATE</h2>
+                <div class="p-3 mb-3 rounded-3" style="background:var(--kp-tint-danger);border-left:4px solid var(--kp-danger);">
+                    <h2 class="h6 fw-bold mb-2" style="color:var(--kp-danger);letter-spacing:0.04em;">NOTICE TO VACATE</h2>
                     <p class="mb-2" style="font-size:0.88rem;">
                         This form is a formal <strong>Notice to Vacate</strong> for
                         <strong>{{ $tenant->property->name ?? 'your property' }}</strong>

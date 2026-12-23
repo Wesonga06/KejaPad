@@ -40,7 +40,7 @@
                    required autocomplete="new-password">
         </div>
 
-        <button type="submit" class="btn-auth">
+        <button type="submit" class="btn btn-primary w-100">
             <i class="bi bi-shield-lock me-2"></i> Reset Password
         </button>
     </form>

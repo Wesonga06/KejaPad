@@ -108,7 +108,7 @@
                                 <td>{{ $users->firstItem() + $index }}</td>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
-                                        <div style="width:34px; height:34px; background:linear-gradient(135deg,#F4C542,#5926C8); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:600; font-size:0.8rem;">
+                                        <div style="width:34px; height:34px; background:var(--kp-brand-2); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:600; font-size:0.8rem;">
                                             {{ strtoupper(substr($user->name, 0, 2)) }}
                                         </div>
                                         <a href="{{ route('super_admin.users.show', $user) }}" class="fw-semibold">{{ $user->name }}</a>

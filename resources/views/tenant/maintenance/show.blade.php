@@ -104,7 +104,7 @@
                     <h6 class="fw-bold mb-3 pb-2 border-bottom"><i class="bi bi-paperclip me-2"></i>Attachments</h6>
                     @foreach($maintenance->evidence as $file)
                         <div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid var(--kp-border);">
-                            <i class="bi {{ $file->isImage() ? 'bi-file-earmark-image' : 'bi-file-earmark-pdf' }}" style="font-size:1.2rem; color:var(--kp-royal);"></i>
+                            <i class="bi {{ $file->isImage() ? 'bi-file-earmark-image' : 'bi-file-earmark-pdf' }}" style="font-size:1.2rem; color:var(--kp-accent);"></i>
                             <div class="flex-grow-1">
                                 <div class="fw-semibold" style="font-size:0.88rem;">{{ $file->original_name }}</div>
                                 <small class="text-muted">{{ $file->typeLabel() }} &bull; {{ $file->humanSize() }}</small>

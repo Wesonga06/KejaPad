@@ -18,7 +18,7 @@
 
     @if($announcements->isEmpty())
         <div class="stat-card text-center py-5">
-            <i class="bi bi-megaphone" style="font-size:3rem; color:#dee2e6;"></i>
+            <i class="bi bi-megaphone" style="font-size:3rem; color:var(--kp-faint);"></i>
             <p class="mt-3 text-muted">No announcements yet.</p>
             <a href="{{ route('landlord.announcements.create') }}"
                class="btn btn-primary mt-2">
@@ -34,9 +34,9 @@
                         <div class="d-flex align-items-center gap-2">
                             <div class="stat-icon"
                                  style="width:38px; height:38px; border-radius:8px;
-                                        background: var(--bs-{{ $ann->categoryColor() }}-bg-subtle, rgba(89,38,200,0.08));">
+                                        background: var(--bs-{{ $ann->categoryColor() }}-bg-subtle, var(--kp-tint-accent));">
                                 <i class="bi {{ $ann->categoryIcon() }}"
-                                   style="color: var(--bs-{{ $ann->categoryColor() }}, #5926C8); font-size:1rem;"></i>
+                                   style="color: var(--bs-{{ $ann->categoryColor() }}, var(--kp-accent)); font-size:1rem;"></i>
                             </div>
                             <div>
                                 <span class="badge bg-{{ $ann->categoryColor() }} rounded-pill"

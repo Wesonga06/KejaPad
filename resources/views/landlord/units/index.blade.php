@@ -80,7 +80,7 @@
 
     @if($units->isEmpty())
         <div class="stat-card text-center py-5">
-            <i class="bi bi-door-open" style="font-size:3rem; color:#dee2e6;"></i>
+            <i class="bi bi-door-open" style="font-size:3rem; color:var(--kp-faint);"></i>
             <p class="mt-3 text-muted">No units added yet. Start by adding a unit.</p>
             @if($remainingCapacity > 0)
                 <a href="{{ route('landlord.units.create', $property) }}" class="btn btn-primary mt-2">

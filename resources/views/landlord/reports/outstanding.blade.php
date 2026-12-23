@@ -39,7 +39,7 @@
         @if($records->isEmpty())
             <div class="text-center py-5">
                 <i class="bi bi-check-circle"
-                   style="font-size:3rem; color:#168653;"></i>
+                   style="font-size:3rem; color:var(--kp-success);"></i>
                 <p class="mt-3 text-muted fw-semibold">
                     No outstanding balances. All rent is paid!
                 </p>

@@ -19,7 +19,7 @@
             @enderror
         </div>
 
-        <button type="submit" class="btn-auth">
+        <button type="submit" class="btn btn-primary w-100">
             <i class="bi bi-check2-circle me-2"></i> Confirm
         </button>
     </form>

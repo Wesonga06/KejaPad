@@ -30,7 +30,8 @@ class TenantController extends Controller
         // Recent payment history
         $recentPayments = RentRecord::where('tenant_id', $tenant->id)
             ->whereIn('status', ['paid', 'partial', 'overdue'])
-            ->latest()
+            ->orderByDesc('year')
+            ->orderByDesc('month')
             ->take(5)
             ->get();
 

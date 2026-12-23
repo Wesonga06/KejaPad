@@ -128,7 +128,7 @@
 
             <!-- Verification -->
             @if($maintenance->isAwaitingVerification())
-                <div class="stat-card mb-4" style="border:1px solid rgba(233,155,32,0.4);">
+                <div class="stat-card mb-4" style="border:1px solid var(--kp-warning);">
                     <h6 class="fw-bold mb-3 pb-2 border-bottom"><i class="bi bi-clipboard-check me-2"></i>Verify Completion</h6>
                     <p class="text-muted" style="font-size:0.85rem;">
                         The caretaker has submitted this task as complete. Confirm it to close the task, or return it for further work.
@@ -157,7 +157,7 @@
                 <h6 class="fw-bold mb-3 pb-2 border-bottom"><i class="bi bi-paperclip me-2"></i>Evidence</h6>
                 @forelse($maintenance->evidence as $file)
                     <div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid var(--kp-border);">
-                        <i class="bi {{ $file->isImage() ? 'bi-file-earmark-image' : 'bi-file-earmark-pdf' }}" style="font-size:1.2rem; color:var(--kp-royal);"></i>
+                        <i class="bi {{ $file->isImage() ? 'bi-file-earmark-image' : 'bi-file-earmark-pdf' }}" style="font-size:1.2rem; color:var(--kp-accent);"></i>
                         <div class="flex-grow-1">
                             <div class="fw-semibold" style="font-size:0.88rem;">{{ $file->original_name }}</div>
                             <small class="text-muted">

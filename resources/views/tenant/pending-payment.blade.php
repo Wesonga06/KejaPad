@@ -1,154 +1,100 @@
 @extends('layouts.app')
 
-@section('page-title', 'Payment Pending')
-
+@section('page-title', 'Payment Status')
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="stat-card kp-payment-state text-center py-5" id="statusCard">
+    @php
+        $state = in_array($payment->status, ['confirmed', 'failed'], true) ? $payment->status : 'pending';
+    @endphp
 
-                @if($payment->status === 'confirmed')
-                    <!-- Confirmed -->
-                    <div style="width:80px; height:80px; background:rgba(22,134,83,0.12);
-                                border-radius:50%; display:flex; align-items:center;
-                                justify-content:center; margin:0 auto 20px;">
-                        <i class="bi bi-check-circle-fill"
-                           style="font-size:2.5rem; color:#168653;"></i>
-                    </div>
-                    <h5 class="fw-bold text-success">Payment Confirmed!</h5>
-                    <p class="text-muted mb-1">
-                        KES {{ number_format($payment->amount, 2) }} received successfully.
-                    </p>
-                    @if($payment->mpesa_receipt_number)
-                        <p class="text-muted" style="font-size:0.85rem;">
-                            M-Pesa Receipt:
-                            <strong>{{ $payment->mpesa_receipt_number }}</strong>
-                        </p>
-                    @endif
-                    <a href="{{ route('tenant.payments') }}"
-                       class="btn btn-success mt-3">
-                        <i class="bi bi-receipt me-1"></i> View Payment History
-                    </a>
+    <div class="kp-card kp-state" id="statusCard" data-state="{{ $state }}" aria-live="polite">
+        <div class="kp-state-view" data-view="pending">
+            <div class="kp-state-icon is-waiting"><i class="bi bi-phone" aria-hidden="true"></i></div>
+            <h2>Check your phone</h2>
+            <p>
+                We sent an M-Pesa prompt for <strong>KES {{ number_format($payment->amount, 2) }}</strong> to
+                <strong>{{ $payment->phone_number }}</strong>. Enter your PIN to finish paying for
+                {{ $rent->monthName() }} {{ $rent->year }}.
+            </p>
+            <p class="kp-row-meta" id="waitNote">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Waiting for M-Pesa to confirm
+            </p>
+            <p class="kp-row-meta" id="slowNote" hidden>Still no answer from M-Pesa. If you entered your PIN, check again shortly before paying a second time.</p>
+            <div class="kp-state-actions">
+                <a href="{{ route('tenant.payment.pending', $rent) }}" class="btn btn-primary" id="checkAgain" hidden>Check again</a>
+                <a href="{{ route('tenant.dashboard') }}" class="btn btn-outline-secondary">Go to dashboard</a>
+            </div>
+        </div>
 
-                @elseif($payment->status === 'failed')
-                    <!-- Failed -->
-                    <div style="width:80px; height:80px; background:rgba(244,197,66,0.18);
-                                border-radius:50%; display:flex; align-items:center;
-                                justify-content:center; margin:0 auto 20px;">
-                        <i class="bi bi-x-circle-fill"
-                           style="font-size:2.5rem; color:#DC4545;"></i>
-                    </div>
-                    <h5 class="fw-bold text-danger">Payment Failed</h5>
-                    <p class="text-muted">
-                        {{ $payment->result_desc ?? 'The payment was not completed.' }}
-                    </p>
-                    <a href="{{ route('tenant.pay', $rent) }}"
-                       class="btn btn-primary mt-3">
-                        <i class="bi bi-arrow-clockwise me-1"></i> Try Again
-                    </a>
+        <div class="kp-state-view" data-view="confirmed">
+            <div class="kp-state-icon is-success"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+            <h2>Payment confirmed</h2>
+            <p>KES {{ number_format($payment->amount, 2) }} received for {{ $rent->monthName() }} {{ $rent->year }}.</p>
+            <p class="kp-row-meta" id="receiptLine" @if(! $payment->mpesa_receipt_number) hidden @endif>
+                M-Pesa receipt <strong id="receiptNumber">{{ $payment->mpesa_receipt_number }}</strong>
+            </p>
+            <div class="kp-state-actions">
+                <a href="{{ route('tenant.payments') }}" class="btn btn-primary">View payment history</a>
+            </div>
+        </div>
 
-                @else
-                    <!-- Pending -->
-                    <div style="width:80px; height:80px; background:rgba(233,155,32,0.14);
-                                border-radius:50%; display:flex; align-items:center;
-                                justify-content:center; margin:0 auto 20px;"
-                         id="pendingIcon">
-                        <i class="bi bi-hourglass-split"
-                           style="font-size:2.5rem; color:#E99B20;"></i>
-                    </div>
-                    <h5 class="fw-bold" id="statusTitle">Waiting for Payment</h5>
-                    <p class="text-muted mb-1" id="statusDesc" aria-live="polite">
-                        An M-Pesa prompt has been sent to
-                        <strong>{{ $payment->phone_number }}</strong>.
-                    </p>
-                    <p class="text-muted" style="font-size:0.85rem;">
-                        Enter your M-Pesa PIN on your phone to complete the payment.
-                    </p>
-
-                    <!-- Spinner -->
-                    <div class="mt-3 mb-3" id="spinner">
-                        <div class="spinner-border text-warning" role="status">
-                            <span class="visually-hidden">Checking...</span>
-                        </div>
-                        <p class="text-muted mt-2" style="font-size:0.82rem;">
-                            Checking payment status...
-                        </p>
-                    </div>
-
-                    <div class="alert alert-light border mt-2" style="font-size:0.82rem;">
-                        <i class="bi bi-info-circle me-1"></i>
-                        Amount: <strong>KES {{ number_format($payment->amount, 2) }}</strong>
-                        for {{ $rent->monthName() }} {{ $rent->year }}
-                    </div>
-
-                    <a href="{{ route('tenant.dashboard') }}"
-                       class="btn btn-outline-secondary btn-sm mt-2">
-                        <i class="bi bi-house me-1"></i> Go to Dashboard
-                    </a>
-                @endif
+        <div class="kp-state-view" data-view="failed">
+            <div class="kp-state-icon is-danger"><i class="bi bi-x-lg" aria-hidden="true"></i></div>
+            <h2>Payment failed</h2>
+            <p id="failReason">{{ $payment->result_desc ?? 'The payment was not completed.' }}</p>
+            <div class="kp-state-actions">
+                <a href="{{ route('tenant.pay', $rent) }}" class="btn btn-primary">Try again</a>
+                <a href="{{ route('tenant.dashboard') }}" class="btn btn-outline-secondary">Go to dashboard</a>
             </div>
         </div>
     </div>
 @endsection
 
+@if($state === 'pending')
 @push('scripts')
 <script>
-    @if($payment->status === 'pending')
-    // Auto-check payment status every 5 seconds
-    const paymentId = {{ $payment->id }};
-    const rentId    = {{ $rent->id }};
-    let checkCount  = 0;
-    const maxChecks = 24; // 2 minutes
+    (function () {
+        const card = document.getElementById('statusCard');
+        const statusUrl = @json(route('tenant.payment.status', $payment));
+        const maxChecks = 24;
+        let checks = 0;
 
-    function checkStatus() {
-        fetch(`/tenant/payment/${paymentId}/status`)
-            .then(res => res.json())
-            .then(data => {
-                checkCount++;
+        const next = function () {
+            if (checks < maxChecks) {
+                setTimeout(check, 5000);
+                return;
+            }
+            document.getElementById('waitNote').hidden = true;
+            document.getElementById('slowNote').hidden = false;
+            document.getElementById('checkAgain').hidden = false;
+        };
 
-                if (data.status === 'confirmed') {
-                    document.getElementById('pendingIcon').innerHTML =
-                        '<i class="bi bi-check-circle-fill" style="font-size:2.5rem; color:#168653;"></i>';
-                    document.getElementById('pendingIcon').style.background = 'rgba(22,134,83,0.12)';
-                    document.getElementById('statusTitle').textContent = 'Payment Confirmed!';
-                    document.getElementById('statusTitle').className = 'fw-bold text-success';
-                    document.getElementById('statusDesc').innerHTML =
-                        'KES {{ number_format($payment->amount, 2) }} received successfully.' +
-                        (data.mpesa_receipt_number ? '<br><strong>' + data.mpesa_receipt_number + '</strong>' : '');
-                    document.getElementById('spinner').innerHTML =
-                        '<a href="/tenant/payments" class="btn btn-success mt-2">' +
-                        '<i class="bi bi-receipt me-1"></i> View Payments</a>';
+        const check = function () {
+            checks++;
+            fetch(statusUrl, { headers: { Accept: 'application/json' } })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('Status check failed');
+                    return response.json();
+                })
+                .then(function (data) {
+                    if (data.status === 'confirmed') {
+                        if (data.mpesa_receipt_number) {
+                            document.getElementById('receiptNumber').textContent = data.mpesa_receipt_number;
+                            document.getElementById('receiptLine').hidden = false;
+                        }
+                        card.dataset.state = 'confirmed';
+                    } else if (data.status === 'failed') {
+                        if (data.result_desc) document.getElementById('failReason').textContent = data.result_desc;
+                        card.dataset.state = 'failed';
+                    } else {
+                        next();
+                    }
+                })
+                .catch(next);
+        };
 
-                } else if (data.status === 'failed') {
-                    document.getElementById('pendingIcon').innerHTML =
-                        '<i class="bi bi-x-circle-fill" style="font-size:2.5rem; color:#DC4545;"></i>';
-                    document.getElementById('pendingIcon').style.background = 'rgba(244,197,66,0.18)';
-                    document.getElementById('statusTitle').textContent = 'Payment Failed';
-                    document.getElementById('statusTitle').className = 'fw-bold text-danger';
-                    document.getElementById('statusDesc').textContent =
-                        data.result_desc || 'The payment was not completed.';
-                    document.getElementById('spinner').innerHTML =
-                        '<a href="/tenant/pay/' + rentId + '" class="btn btn-primary mt-2">' +
-                        '<i class="bi bi-arrow-clockwise me-1"></i> Try Again</a>';
-
-                } else if (checkCount < maxChecks) {
-                    setTimeout(checkStatus, 5000);
-                } else {
-                    document.getElementById('spinner').innerHTML =
-                        '<p class="text-muted" style="font-size:0.82rem;">Still waiting...' +
-                        ' <a href="">Refresh</a> to check again.</p>';
-                }
-            })
-            .catch(() => {
-                if (checkCount < maxChecks) {
-                    setTimeout(checkStatus, 5000);
-                }
-            });
-    }
-
-    // Start checking after 5 seconds
-    setTimeout(checkStatus, 5000);
-    @endif
+        setTimeout(check, 5000);
+    })();
 </script>
 @endpush
+@endif

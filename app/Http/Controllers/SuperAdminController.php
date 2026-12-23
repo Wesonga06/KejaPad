@@ -16,12 +16,15 @@ class SuperAdminController extends Controller
             ->where('status', User::STATUS_PENDING)
             ->count();
 
+        $recentUsers = User::latest()->take(5)->get();
+
         return view('super_admin.dashboard', compact(
             'totalUsers',
             'totalLandlords',
             'totalCaretakers',
             'totalTenants',
-            'pendingLandlords'
+            'pendingLandlords',
+            'recentUsers'
         ));
     }
 }

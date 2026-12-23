@@ -21,7 +21,7 @@
 
     <div class="kp-card mb-4" style="border-left:4px solid var(--kp-gold);">
         <div class="d-flex align-items-start gap-3">
-            <i class="bi bi-info-circle" style="font-size:1.3rem; color:var(--kp-gold);"></i>
+            <i class="bi bi-info-circle" style="font-size:1.3rem; color:var(--kp-warning);"></i>
             <div>
                 <div class="fw-semibold">Notice period: {{ rtrim(rtrim(number_format($months, 2), '0'), '.') }} month(s)</div>
                 <div class="text-muted" style="font-size:0.87rem;">

@@ -103,7 +103,7 @@
             </div>
 
             <!-- Delete Account -->
-            <div class="kp-card" style="border-color: rgba(220,69,69,0.35);">
+            <div class="kp-card" style="border-color: var(--kp-danger);">
                 <div class="kp-card-header">
                     <div>
                         <h2 class="kp-card-title" style="color:var(--kp-danger);">Delete Account</h2>
@@ -145,7 +145,7 @@
                         {{ strtoupper(substr($user->name, 0, 2)) }}
                     </div>
                     <div>
-                        <div class="fw-bold" style="color:var(--kp-deep);">{{ $user->name }}</div>
+                        <div class="fw-bold" style="color:var(--kp-heading);">{{ $user->name }}</div>
                         <div class="text-muted" style="font-size:0.83rem;">{{ $user->email }}</div>
                     </div>
                 </div>

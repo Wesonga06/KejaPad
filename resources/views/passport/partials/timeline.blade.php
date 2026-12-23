@@ -40,33 +40,3 @@
         @endforeach
     </div>
 @endif
-
-@once
-    @push('styles')
-        <style>
-            .kp-timeline-item { position: relative; }
-            .kp-timeline-item:not(:last-child)::before {
-                content: '';
-                position: absolute;
-                left: 15px;
-                top: 32px;
-                bottom: 0;
-                width: 2px;
-                background: var(--kp-border);
-            }
-            .kp-timeline-marker {
-                flex: 0 0 auto;
-                width: 32px;
-                height: 32px;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: var(--kp-royal);
-                color: #fff;
-                font-size: 0.85rem;
-                z-index: 1;
-            }
-        </style>
-    @endpush
-@endonce

@@ -171,7 +171,7 @@
         <div class="col-md-7">
             <div class="stat-card text-center py-5">
                 <i class="bi bi-check-circle"
-                   style="font-size:3rem; color:#168653;"></i>
+                   style="font-size:3rem; color:var(--kp-success);"></i>
                 <h5 class="mt-3 fw-bold text-success">Fully Paid</h5>
                 <p class="text-muted">
                     Payment received on

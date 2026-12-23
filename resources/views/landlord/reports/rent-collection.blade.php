@@ -129,7 +129,7 @@
 
         @if($records->isEmpty())
             <div class="text-center py-4">
-                <i class="bi bi-search" style="font-size:2rem; color:#dee2e6;"></i>
+                <i class="bi bi-search" style="font-size:2rem; color:var(--kp-faint);"></i>
                 <p class="mt-2 text-muted">No records found for the selected filters.</p>
             </div>
         @else
