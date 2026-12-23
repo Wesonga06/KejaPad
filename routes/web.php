@@ -23,6 +23,7 @@ use App\Http\Controllers\LandlordTenantController;
 use App\Http\Controllers\LandlordTurnoverController;
 use App\Http\Controllers\MaintenanceEvidenceController;
 use App\Http\Controllers\MpesaController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PassportFileController;
 use App\Http\Controllers\PaymentReversalController;
 use App\Http\Controllers\ProfileController;
@@ -379,6 +380,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Notifications
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/read-all', [NotificationController::class, 'readAll'])->name('read-all');
+    Route::post('/{notification}/open', [NotificationController::class, 'open'])->whereUuid('notification')->name('open');
 });
 
 // Property Passport private files (documents + inspection photographs).

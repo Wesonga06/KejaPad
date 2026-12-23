@@ -1,149 +1,82 @@
 @extends('layouts.app')
 
-@section('page-title', 'Super Admin Dashboard')
-
+@section('page-title', 'Dashboard')
 
 @section('content')
-    <!-- Welcome Banner -->
-    <div class="kp-welcome-banner">
-        <h4 class="fw-bold mb-1">Welcome back, {{ auth()->user()->name }} 👋</h4>
-        <p class="mb-0 opacity-75">Here's what's happening on KejaPad today.</p>
-    </div>
+    @php
+        $hour = now('Africa/Nairobi')->hour;
+        $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+        $figures = [
+            [$totalUsers, 'All users'],
+            [$totalLandlords, 'Landlords'],
+            [$totalCaretakers, 'Caretakers'],
+            [$totalTenants, 'Tenants'],
+        ];
+        $links = [
+            ['Payment settings', 'M-Pesa keys and callback', 'bi-credit-card', route('super_admin.payments.index')],
+            ['Payment reversals', 'Approve or reject requests', 'bi-arrow-counterclockwise', route('super_admin.payment-reversals.index')],
+            ['System reports', 'Usage across KejaPad', 'bi-bar-chart', route('super_admin.reports.index')],
+        ];
+        $roleBadges = ['super_admin' => 'danger', 'landlord' => 'primary', 'caretaker' => 'success'];
+    @endphp
 
-    <!-- Stat Cards -->
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Total Users</p>
-                        <h3 class="stat-value">{{ $totalUsers }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:#e8f4fd;">
-                        <i class="bi bi-people" style="color:#5926C8;"></i>
-                    </div>
-                </div>
-            </div>
+    <div class="kp-page-header">
+        <div>
+            <h2 class="kp-page-title">{{ $greeting }}, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h2>
+            <p class="kp-page-subtitle">{{ now('Africa/Nairobi')->format('l, j F') }}</p>
         </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Landlords</p>
-                        <h3 class="stat-value">{{ $totalLandlords }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(89,38,200,0.08);">
-                        <i class="bi bi-person-badge" style="color:#5926C8;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Caretakers</p>
-                        <h3 class="stat-value">{{ $totalCaretakers }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(22,134,83,0.12);">
-                        <i class="bi bi-person-gear" style="color:#168653;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Tenants</p>
-                        <h3 class="stat-value">{{ $totalTenants }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(233,155,32,0.14);">
-                        <i class="bi bi-house-heart" style="color:#E99B20;"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="kp-page-actions">
+            <a href="{{ route('super_admin.users.create') }}" class="btn btn-primary btn-arrow">Add user <x-arrow /></a>
         </div>
     </div>
 
-    <!-- Landlord Applications -->
-    <div class="stat-card mb-4" style="border-left: 4px solid #E99B20;">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div class="d-flex align-items-center gap-3">
-                <div class="stat-icon" style="background:rgba(233,155,32,0.14);">
-                    <i class="bi bi-person-badge" style="color:#E99B20;"></i>
-                </div>
-                <div>
-                    <h6 class="fw-bold mb-0">Landlord Applications</h6>
-                    <p class="mb-0 text-muted" style="font-size:0.85rem;">
-                        @if($pendingLandlords > 0)
-                            {{ $pendingLandlords }} application{{ $pendingLandlords === 1 ? '' : 's' }} awaiting review.
-                        @else
-                            No applications awaiting review.
-                        @endif
-                    </p>
+    <div class="row g-3 mb-3">
+        @foreach($figures as [$count, $label])
+            <div class="col-6 col-xl-3">
+                <div class="stat-card kp-kpi h-100">
+                    <p class="kp-kpi-label">{{ $label }}</p>
+                    <div class="kp-kpi-value mb-0" data-count="{{ $count }}">{{ number_format($count) }}</div>
                 </div>
             </div>
-            <a href="{{ route('super_admin.landlord-applications.index') }}" class="btn btn-sm btn-outline-primary">
-                Review applications
-            </a>
-        </div>
+        @endforeach
     </div>
 
-    <!-- Recent Users Table -->
-    <div class="stat-card">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-            <h6 class="fw-bold mb-0">Recent Users</h6>
-            <a href="{{ route('super_admin.users.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+    <div class="row g-3">
+        <div class="col-12 col-xl-7">
+            <div class="kp-card h-100">
+                <div class="kp-card-header">
+                    <h2 class="kp-card-title">Newest users</h2>
+                    <a href="{{ route('super_admin.users.index') }}" class="btn btn-sm btn-outline-secondary">View all</a>
+                </div>
+                @foreach($recentUsers as $user)
+                    <div class="kp-row">
+                        <div class="kp-avatar">{{ strtoupper(substr($user->name, 0, 2)) }}</div>
+                        <div class="kp-row-main">
+                            <a href="{{ route('super_admin.users.show', $user) }}" class="kp-row-title">{{ $user->name }}</a>
+                            <div class="kp-row-meta text-truncate">{{ $user->email }} &middot; {{ $user->created_at->format('d M Y') }}</div>
+                        </div>
+                        @if(! $user->is_active)<span class="badge bg-secondary">Inactive</span>@endif
+                        <span class="badge bg-{{ $roleBadges[$user->role] ?? 'info' }}">{{ ucfirst(str_replace('_', ' ', $user->role)) }}</span>
+                    </div>
+                @endforeach
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th>Joined</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach(\App\Models\User::latest()->take(5)->get() as $index => $user)
-                    <tr>
-                        <td>{{ $index + 1 }}</td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="user-avatar" style="width:32px; height:32px; font-size:0.75rem; background: linear-gradient(135deg, #F4C542, #5926C8); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:600;">
-                                    {{ strtoupper(substr($user->name, 0, 2)) }}
-                                </div>
-                                {{ $user->name }}
-                            </div>
-                        </td>
-                        <td>{{ $user->email }}</td>
-                        <td>
-                            <span class="badge rounded-pill
-                                @if($user->role === 'super_admin') bg-danger
-                                @elseif($user->role === 'landlord') bg-primary
-                                @elseif($user->role === 'caretaker') bg-success
-                                @else bg-info text-dark
-                                @endif">
-                                {{ ucfirst(str_replace('_', ' ', $user->role)) }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="badge {{ $user->is_active ? 'bg-success' : 'bg-secondary' }}">
-                                {{ $user->is_active ? 'Active' : 'Inactive' }}
-                            </span>
-                        </td>
-                        <td>{{ $user->created_at->format('d M Y') }}</td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div class="col-12 col-xl-5">
+            <div class="kp-panel h-100">
+                <h2 class="kp-card-title mb-3">Run the platform</h2>
+                <a href="{{ route('super_admin.landlord-applications.index') }}" class="kp-panel-item {{ $pendingLandlords > 0 ? 'is-on' : '' }}">
+                    <b class="kp-panel-count">{{ $pendingLandlords }}</b>
+                    <span><strong>Landlord applications</strong>{{ $pendingLandlords > 0 ? 'Awaiting review' : 'None awaiting review' }}</span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+                @foreach($links as [$title, $detail, $icon, $url])
+                    <a href="{{ $url }}" class="kp-panel-item">
+                        <b class="kp-panel-count"><i class="bi {{ $icon }}" aria-hidden="true"></i></b>
+                        <span><strong>{{ $title }}</strong>{{ $detail }}</span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @endforeach
+            </div>
         </div>
     </div>
 @endsection

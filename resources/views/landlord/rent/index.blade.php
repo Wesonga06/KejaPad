@@ -51,7 +51,7 @@
     <div class="kp-card mb-4">
         <div class="kp-card-header">
             <div>
-                <h2 class="kp-card-title"><i class="bi bi-lightning-charge me-2" style="color:var(--kp-gold);"></i>Bulk Generate Rent Records</h2>
+                <h2 class="kp-card-title"><i class="bi bi-lightning-charge me-2" style="color:var(--kp-warning);"></i>Bulk Generate Rent Records</h2>
                 <p class="kp-card-subtitle">Create this period's rent records for all active tenants.</p>
             </div>
         </div>

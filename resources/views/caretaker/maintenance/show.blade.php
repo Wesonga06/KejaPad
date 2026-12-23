@@ -93,15 +93,15 @@
                 </div>
             @elseif($maintenance->isAwaitingVerification())
                 <div class="stat-card text-center py-4">
-                    <i class="bi bi-hourglass-split" style="font-size:2.5rem; color:#b7791f;"></i>
-                    <h6 class="mt-2 fw-bold" style="color:#b7791f;">Awaiting Landlord Verification</h6>
+                    <i class="bi bi-hourglass-split" style="font-size:2.5rem; color:var(--kp-warning);"></i>
+                    <h6 class="mt-2 fw-bold" style="color:var(--kp-warning);">Awaiting Landlord Verification</h6>
                     <p class="text-muted mb-0" style="font-size:0.85rem;">
                         You submitted this task as complete. The landlord will confirm or return it.
                     </p>
                 </div>
             @elseif($maintenance->isVerified())
                 <div class="stat-card text-center py-4">
-                    <i class="bi bi-patch-check" style="font-size:2.5rem; color:#168653;"></i>
+                    <i class="bi bi-patch-check" style="font-size:2.5rem; color:var(--kp-success);"></i>
                     <h6 class="mt-2 fw-bold text-success">Verified &amp; Closed</h6>
                     @if($maintenance->verification_notes)
                         <p class="text-muted mb-0" style="font-size:0.85rem;">{{ $maintenance->verification_notes }}</p>
@@ -114,7 +114,7 @@
                 <h6 class="fw-bold mb-3 pb-2 border-bottom"><i class="bi bi-paperclip me-2"></i>Evidence</h6>
                 @forelse($maintenance->evidence as $file)
                     <div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid var(--kp-border);">
-                        <i class="bi {{ $file->isImage() ? 'bi-file-earmark-image' : 'bi-file-earmark-pdf' }}" style="font-size:1.2rem; color:var(--kp-royal);"></i>
+                        <i class="bi {{ $file->isImage() ? 'bi-file-earmark-image' : 'bi-file-earmark-pdf' }}" style="font-size:1.2rem; color:var(--kp-accent);"></i>
                         <div class="flex-grow-1">
                             <div class="fw-semibold" style="font-size:0.88rem;">{{ $file->original_name }}</div>
                             <small class="text-muted">

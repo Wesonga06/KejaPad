@@ -6,57 +6,48 @@
 @section('content')
     <div class="kp-page-header">
         <div>
-            <h1 class="kp-page-title">Payment History</h1>
+            <h2 class="kp-page-title">Payment history</h2>
             <p class="kp-page-subtitle">
                 Ledger and transactions for
                 {{ $tenant->property->name }} — Unit {{ $tenant->unit->unit_number }}
             </p>
         </div>
-        <span class="badge rounded-pill px-3 py-2"
-              style="background:{{ $summary['status']['color'] }}; font-size:0.8rem;">
+        <span class="badge rounded-pill px-3 py-2 bg-{{ $summary['status']['bootstrap'] }}">
             {{ $summary['status']['label'] }}
         </span>
     </div>
 
-    {{-- Summary Cards --}}
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="stat-card text-center">
-                <h4 class="fw-bold text-primary mb-0">{{ $totalRecords }}</h4>
-                <small class="text-muted">Rent Periods</small>
+    <div class="row g-3 mb-3">
+        @foreach([
+            ['Outstanding', $summary['outstanding'], $summary['outstanding'] > 0 ? 'text-danger' : ''],
+            ['Arrears', $summary['arrears'], $summary['arrears'] > 0 ? 'text-danger' : ''],
+            ['Total paid', $summary['paid'], ''],
+        ] as [$label, $amount, $tone])
+            <div class="col-6 col-xl-3">
+                <div class="stat-card kp-kpi h-100">
+                    <p class="kp-kpi-label">{{ $label }}</p>
+                    <div class="kp-kpi-value mb-0 {{ $tone }}"><small>KES</small> {{ number_format($amount, 2) }}</div>
+                </div>
             </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="stat-card text-center">
-                <h4 class="fw-bold text-success mb-0">KES {{ number_format($summary['paid'], 2) }}</h4>
-                <small class="text-muted">Total Paid</small>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="stat-card text-center">
-                <h4 class="fw-bold text-danger mb-0">KES {{ number_format($summary['outstanding'], 2) }}</h4>
-                <small class="text-muted">Outstanding</small>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="stat-card text-center">
-                <h4 class="fw-bold mb-0" style="color:#E99B20;">KES {{ number_format($summary['arrears'], 2) }}</h4>
-                <small class="text-muted">Arrears</small>
+        @endforeach
+        <div class="col-6 col-xl-3">
+            <div class="stat-card kp-kpi h-100">
+                <p class="kp-kpi-label">Rent periods</p>
+                <div class="kp-kpi-value mb-0">{{ $totalRecords }}</div>
             </div>
         </div>
     </div>
 
-    {{-- Ledger by period --}}
-    <div class="stat-card mb-4">
-        <h6 class="fw-bold mb-3 pb-2 border-bottom">Rent Ledger — by period</h6>
+    <div class="kp-card mb-3">
+        <h2 class="kp-card-title mb-3">Rent by period</h2>
         @if($ledger->isEmpty())
             <div class="text-center py-5">
-                <i class="bi bi-receipt" style="font-size:3rem; color:#dee2e6;"></i>
+                <i class="bi bi-receipt" style="font-size:3rem; color:var(--kp-faint);"></i>
                 <p class="mt-3 text-muted mb-0">No rent periods found.</p>
             </div>
         @else
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table kp-stack table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
                             <th>Period</th>
@@ -71,14 +62,14 @@
                     <tbody>
                         @foreach($ledger as $row)
                             <tr>
-                                <td class="fw-semibold">{{ $row->period }}</td>
-                                <td>{{ $row->due_date?->format('d M Y') ?? '—' }}</td>
-                                <td class="text-end">KES {{ number_format($row->charged, 2) }}</td>
-                                <td class="text-end text-success">KES {{ number_format($row->paid, 2) }}</td>
-                                <td class="text-end {{ $row->balance > 0 ? 'text-danger' : 'text-success' }} fw-semibold">
+                                <td data-label="Period" class="fw-semibold">{{ $row->period }}</td>
+                                <td data-label="Due Date">{{ $row->due_date?->format('d M Y') ?? '—' }}</td>
+                                <td data-label="Charged" class="text-end">KES {{ number_format($row->charged, 2) }}</td>
+                                <td data-label="Paid" class="text-end text-success">KES {{ number_format($row->paid, 2) }}</td>
+                                <td data-label="Balance" class="text-end {{ $row->balance > 0 ? 'text-danger' : 'text-success' }} fw-semibold">
                                     KES {{ number_format($row->balance, 2) }}
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <span class="badge rounded-pill
                                         @if($row->status === 'paid') bg-success
                                         @elseif($row->status === 'overdue') bg-danger
@@ -91,10 +82,10 @@
                                         @endif
                                     </span>
                                 </td>
-                                <td class="text-end">
+                                <td data-label="Action" class="text-end">
                                     @if($row->balance > 0)
                                         <a href="{{ route('tenant.pay', $row->record) }}"
-                                           class="btn btn-sm btn-success" style="white-space:nowrap;">
+                                           class="btn btn-sm btn-primary" style="white-space:nowrap;">
                                             <i class="bi bi-phone me-1"></i> Pay
                                         </a>
                                     @else
@@ -110,18 +101,16 @@
             </div>
         @endif
     </div>
-
-    {{-- Payment transactions --}}
-    <div class="stat-card">
-        <h6 class="fw-bold mb-3 pb-2 border-bottom">Transactions</h6>
+    <div class="kp-card">
+        <h2 class="kp-card-title mb-3">Transactions</h2>
         @if($payments->isEmpty())
             <div class="text-center py-5">
-                <i class="bi bi-receipt" style="font-size:3rem; color:#dee2e6;"></i>
+                <i class="bi bi-receipt" style="font-size:3rem; color:var(--kp-faint);"></i>
                 <p class="mt-3 text-muted">No individual payments recorded yet.</p>
             </div>
         @else
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table kp-stack table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
                             <th>#</th>
@@ -135,11 +124,11 @@
                     <tbody>
                         @foreach($payments as $index => $payment)
                             <tr>
-                                <td>{{ $payments->firstItem() + $index }}</td>
-                                <td>{{ $payment->payment_date?->format('d M Y') }}</td>
-                                <td class="text-end fw-semibold">KES {{ number_format($payment->amount, 2) }}</td>
-                                <td>{{ $payment->methodLabel() }}</td>
-                                <td>
+                                <td data-label="#">{{ $payments->firstItem() + $index }}</td>
+                                <td data-label="Date">{{ $payment->payment_date?->format('d M Y') }}</td>
+                                <td data-label="Amount" class="text-end fw-semibold">KES {{ number_format($payment->amount, 2) }}</td>
+                                <td data-label="Method">{{ $payment->methodLabel() }}</td>
+                                <td data-label="Reference">
                                     @if($payment->reference)
                                         <span class="badge bg-light text-dark border" style="font-size:0.78rem;">
                                             {{ $payment->reference }}
@@ -148,13 +137,13 @@
                                         <span class="text-muted">—</span>
                                     @endif
                                 </td>
-                                <td style="font-size:0.82rem;">
+                                <td data-label="Applied To" class="small"><div class="text-nowrap">
                                     @forelse($payment->allocations as $allocation)
                                         <div>{{ $allocation->rentRecord?->periodLabel() ?? '—' }}: KES {{ number_format($allocation->amount, 2) }}</div>
                                     @empty
                                         <span class="text-muted">Unallocated credit</span>
                                     @endforelse
-                                </td>
+                                </div></td>
                             </tr>
                         @endforeach
                     </tbody>

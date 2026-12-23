@@ -11,7 +11,7 @@
                 $isSuspended = $user->isSuspended();
 
                 $icon = $isRejected ? 'bi-x-octagon' : ($isSuspended ? 'bi-pause-circle' : 'bi-hourglass-split');
-                $tone = $isRejected ? 'var(--kp-danger)' : ($isSuspended ? 'var(--kp-muted)' : '#b7791f');
+                $tone = $isRejected ? 'var(--kp-danger)' : ($isSuspended ? 'var(--kp-muted)' : 'var(--kp-warning)');
             @endphp
 
             <div class="kp-card">
@@ -40,7 +40,7 @@
                     @endif
 
                     @if($user->approval_reason)
-                        <div class="alert" style="background: rgba(233,155,32,0.1); border:1px solid rgba(233,155,32,0.3); color: var(--kp-text); text-align:left;">
+                        <div class="alert" style="background: var(--kp-tint-warning); border:1px solid var(--kp-warning); color: var(--kp-text); text-align:left;">
                             <strong>Reason:</strong> {{ $user->approval_reason }}
                         </div>
                     @endif

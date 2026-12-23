@@ -40,7 +40,7 @@
 
                     <div class="d-flex align-items-start justify-content-between">
                         <div>
-                            <h3 class="fw-bold mb-1" style="font-size:1.05rem; color:var(--kp-deep);">{{ $property->name }}</h3>
+                            <h3 class="fw-bold mb-1" style="font-size:1.05rem; color:var(--kp-heading);">{{ $property->name }}</h3>
                             <p class="text-muted mb-1" style="font-size:0.85rem;">
                                 <i class="bi bi-geo-alt me-1"></i>{{ $property->location }}
                             </p>

@@ -20,7 +20,7 @@
 
     @if($requests->isEmpty())
         <div class="stat-card text-center py-5">
-            <i class="bi bi-tools" style="font-size:3rem; color:#dee2e6;"></i>
+            <i class="bi bi-tools" style="font-size:3rem; color:var(--kp-faint);"></i>
             <p class="mt-3 text-muted">No maintenance requests yet.</p>
             <a href="{{ route('tenant.maintenance.create') }}"
                class="btn btn-primary mt-2">

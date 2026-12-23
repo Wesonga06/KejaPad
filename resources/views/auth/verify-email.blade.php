@@ -15,7 +15,7 @@
     <div class="d-flex align-items-center justify-content-between gap-3 mt-2">
         <form method="POST" action="{{ route('verification.send') }}" class="flex-fill">
             @csrf
-            <button type="submit" class="btn-auth">
+            <button type="submit" class="btn btn-primary w-100">
                 <i class="bi bi-envelope-arrow-up me-2"></i> Resend Verification Email
             </button>
         </form>

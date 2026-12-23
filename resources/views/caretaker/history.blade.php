@@ -146,7 +146,7 @@
         <h6 class="fw-bold mb-3 pb-2 border-bottom">Tasks</h6>
         @if($tasks->isEmpty())
             <div class="text-center py-5">
-                <i class="bi bi-clipboard-data" style="font-size:3rem; color:#dee2e6;"></i>
+                <i class="bi bi-clipboard-data" style="font-size:3rem; color:var(--kp-faint);"></i>
                 <p class="mt-3 text-muted">No tasks in this period.</p>
             </div>
         @else

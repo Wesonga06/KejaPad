@@ -51,7 +51,7 @@
         @if($payments->isEmpty())
             <div class="text-center py-5">
                 <i class="bi bi-phone"
-                   style="font-size:3rem; color:#dee2e6;"></i>
+                   style="font-size:3rem; color:var(--kp-faint);"></i>
                 <p class="mt-3 text-muted">
                     No M-Pesa payments yet.
                 </p>

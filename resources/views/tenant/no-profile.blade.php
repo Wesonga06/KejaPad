@@ -6,7 +6,7 @@
 @section('content')
     <div class="kp-card kp-empty" role="status">
         <i class="bi bi-person-exclamation"
-           style="font-size:3rem; color:#E99B20;"></i>
+           style="font-size:3rem; color:var(--kp-warning);"></i>
         <h1 class="kp-page-title mt-3">Profile Not Set Up Yet</h1>
         <p class="text-muted">
             Your tenant profile has not been linked to your account yet.<br>

@@ -16,7 +16,7 @@
     </div>
 
     @if($newInvitation && $newInvitation->isRedeemable())
-        <div class="kp-card mb-4" role="status" aria-labelledby="new-invitation-title" style="border-left: 4px solid var(--kp-royal);">
+        <div class="kp-card mb-4" role="status" aria-labelledby="new-invitation-title" style="border-left: 4px solid var(--kp-accent);">
             <div class="kp-card-header">
                 <h2 class="kp-card-title" id="new-invitation-title">Invitation ready to share</h2>
             </div>
@@ -164,7 +164,7 @@
     </div>
 
     <style>
-        .invitation-code { display: inline-block; padding: .55rem .8rem; border-radius: .5rem; background: rgba(89,38,200,.07); color: var(--kp-royal); font-size: clamp(1.25rem, 4vw, 1.75rem); font-weight: 700; letter-spacing: .12em; }
+        .invitation-code { display: inline-block; padding: .55rem .8rem; border-radius: .5rem; background: var(--kp-tint-accent); color: var(--kp-accent); font-size: clamp(1.25rem, 4vw, 1.75rem); font-weight: 700; letter-spacing: .12em; }
     </style>
     <script>
         document.querySelectorAll('[data-copy-code]').forEach(function (button) {

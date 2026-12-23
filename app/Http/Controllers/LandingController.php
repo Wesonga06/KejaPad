@@ -17,7 +17,7 @@ class LandingController extends Controller
 
         $qrcode = QrCode::format('svg')
             ->size(250)
-            ->color(15, 52, 96)
+            ->color(6, 52, 58)
             ->backgroundColor(255, 255, 255)
             ->margin(1)
             ->generate($url);

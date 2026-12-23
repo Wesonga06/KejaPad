@@ -86,7 +86,7 @@
                                 <td class="text-end fw-semibold" style="color:var(--kp-danger);">KES {{ number_format($s['arrears'], 2) }}</td>
                                 <td class="text-center">{{ $s['max_overdue_days'] }}</td>
                                 <td>
-                                    <span class="badge rounded-pill" style="background:{{ $s['status']['color'] }}; color:#fff;">
+                                    <span class="badge bg-{{ $s['status']['bootstrap'] }}">
                                         {{ $s['status']['label'] }}
                                     </span>
                                 </td>

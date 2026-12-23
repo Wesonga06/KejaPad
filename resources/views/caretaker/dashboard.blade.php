@@ -1,134 +1,84 @@
 @extends('layouts.app')
 
-@section('page-title', 'Caretaker Dashboard')
-
+@section('page-title', 'Dashboard')
 
 @section('content')
-    <div class="kp-welcome-banner">
-        <h4 class="fw-bold mb-1">Welcome, {{ auth()->user()->name }} 👋</h4>
-        <p class="mb-0 opacity-75">Here are the maintenance requests for your properties.</p>
-    </div>
+    @php
+        $hour = now('Africa/Nairobi')->hour;
+        $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+        $figures = [
+            [$pendingCount, 'Not started', 'New repair requests'],
+            [$inProgressCount, 'In progress', 'Repairs under way'],
+            [$pendingInspections, 'Inspections', 'Move-outs to inspect'],
+            [$resolvedCount, 'Resolved', 'Repairs completed'],
+        ];
+    @endphp
 
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Pending Inspections</p>
-                        <h3 class="stat-value">{{ $pendingInspections }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(220,69,69,0.12);">
-                        <i class="bi bi-clipboard-x" style="color:#DC4545;"></i>
-                    </div>
-                </div>
-            </div>
+    <div class="kp-page-header">
+        <div>
+            <h2 class="kp-page-title">{{ $greeting }}, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h2>
+            <p class="kp-page-subtitle">{{ now('Africa/Nairobi')->format('l, j F') }}</p>
         </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Pending</p>
-                        <h3 class="stat-value">{{ $pendingCount }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:#f0f0f0;">
-                        <i class="bi bi-hourglass-split" style="color:#6c757d;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">In Progress</p>
-                        <h3 class="stat-value">{{ $inProgressCount }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(233,155,32,0.14);">
-                        <i class="bi bi-tools" style="color:#E99B20;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Resolved</p>
-                        <h3 class="stat-value">{{ $resolvedCount }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(22,134,83,0.12);">
-                        <i class="bi bi-check-circle" style="color:#168653;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Total</p>
-                        <h3 class="stat-value">{{ $totalCount }}</h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(89,38,200,0.08);">
-                        <i class="bi bi-clipboard-check" style="color:#5926C8;"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="kp-page-actions">
+            <a href="{{ route('caretaker.maintenance.index') }}" class="btn btn-primary btn-arrow">View my tasks <x-arrow /></a>
         </div>
     </div>
 
-    <div class="kp-card mb-4">
-        <div class="kp-card-header d-flex align-items-center justify-content-between">
-            <h2 class="kp-card-title">Assigned Move-out Inspections</h2>
-            <a href="{{ route('caretaker.inspections.index') }}" class="btn btn-sm btn-outline-secondary">View all</a>
-        </div>
-
-        @if($upcomingInspections->isEmpty())
-            <p class="text-muted mb-0">No move-out inspections are currently assigned to you.</p>
-        @else
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>Tenant</th>
-                            <th>Property / Unit</th>
-                            <th>Scheduled</th>
-                            <th>Status</th>
-                            <th class="text-end">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($upcomingInspections as $inspection)
-                            <tr>
-                                <td class="fw-semibold">{{ $inspection->moveOutRequest->tenant->full_name ?? '—' }}</td>
-                                <td>
-                                    {{ $inspection->moveOutRequest->property->name ?? '—' }}
-                                    @if($inspection->moveOutRequest->unit)
-                                        / {{ $inspection->moveOutRequest->unit->unit_number }}
-                                    @endif
-                                </td>
-                                <td>{{ optional($inspection->scheduled_at)->format('d M Y H:i') ?? '—' }}</td>
-                                <td><span class="kp-badge {{ $inspection->statusBadgeClass() }}">{{ $inspection->statusLabel() }}</span></td>
-                                <td class="text-end">
-                                    <a href="{{ route('caretaker.inspections.show', $inspection) }}" class="btn btn-sm btn-primary">
-                                        Open
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+    <div class="row g-3 mb-3">
+        @foreach($figures as [$count, $label, $detail])
+            <div class="col-6 col-xl-3">
+                <div class="stat-card kp-kpi h-100">
+                    <p class="kp-kpi-label">{{ $label }}</p>
+                    <div class="kp-kpi-value" data-count="{{ $count }}">{{ number_format($count) }}</div>
+                    <span class="kp-row-meta">{{ $detail }}</span>
+                </div>
             </div>
-        @endif
+        @endforeach
     </div>
 
-    <div class="stat-card text-center py-4">
-        <a href="{{ route('caretaker.maintenance.index') }}" class="btn btn-primary">
-            <i class="bi bi-tools me-2"></i> View My Tasks
-        </a>
+    <div class="row g-3">
+        <div class="col-12 col-xl-7">
+            <div class="kp-panel h-100">
+                <h2 class="kp-card-title mb-3">Do these next</h2>
+                @forelse($openTasks as $task)
+                    <a href="{{ route('caretaker.maintenance.show', $task) }}" class="kp-panel-item {{ $task->priority === 'high' ? 'is-on' : '' }}">
+                        <b class="kp-panel-count"><i class="bi bi-tools" aria-hidden="true"></i></b>
+                        <span>
+                            <strong>{{ $task->title ?: $task->categoryLabel() }}</strong>
+                            {{ $task->property->name ?? '—' }}@if($task->unit), Unit {{ $task->unit->unit_number }}@endif
+                            &middot; {{ ucfirst($task->priority) }} priority
+                        </span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @empty
+                    <p class="mb-0">No open repairs. New requests will show here.</p>
+                @endforelse
+            </div>
+        </div>
+        <div class="col-12 col-xl-5">
+            <div class="kp-card h-100">
+                <div class="kp-card-header">
+                    <h2 class="kp-card-title">Move-out inspections</h2>
+                    <a href="{{ route('caretaker.inspections.index') }}" class="btn btn-sm btn-outline-secondary">View all</a>
+                </div>
+                @forelse($upcomingInspections as $inspection)
+                    <div class="kp-row">
+                        <div class="kp-row-main">
+                            <div class="kp-row-title">
+                                {{ $inspection->moveOutRequest->property->name ?? '—' }}@if($inspection->moveOutRequest->unit), Unit {{ $inspection->moveOutRequest->unit->unit_number }}@endif
+                            </div>
+                            <div class="kp-row-meta">
+                                {{ $inspection->moveOutRequest->tenant->full_name ?? '—' }} &middot;
+                                {{ $inspection->scheduled_at?->format('d M Y H:i') ?? 'Not scheduled' }}
+                            </div>
+                            <span class="kp-badge mt-1 {{ $inspection->statusBadgeClass() }}">{{ $inspection->statusLabel() }}</span>
+                        </div>
+                        <a href="{{ route('caretaker.inspections.show', $inspection) }}" class="btn btn-sm btn-primary">Open</a>
+                    </div>
+                @empty
+                    <div class="kp-empty-inline">No move-out inspections are assigned to you.</div>
+                @endforelse
+            </div>
+        </div>
     </div>
 @endsection

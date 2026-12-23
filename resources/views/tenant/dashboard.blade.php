@@ -3,368 +3,175 @@
 @section('page-title', 'My Dashboard')
 
 @section('content')
-    <!-- Welcome Banner -->
-    <div class="kp-welcome-banner">
-        <h4 class="fw-bold mb-1">Welcome, {{ auth()->user()->name }} &#128075;</h4>
-        <p class="mb-0 opacity-75">
-            {{ $tenant->property->name }} —
-            Unit {{ $tenant->unit->unit_number }}
-        </p>
-    </div>
+    @php
+        $hour = now('Africa/Nairobi')->hour;
+        $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+        $isPaid = $currentRent && $currentRent->isSettled();
+        $isLate = $currentRent && ! $isPaid && ($currentRent->status === 'overdue' || $currentRent->isOverdue());
+        $paidPercent = $currentRent && $currentRent->amount_due > 0
+            ? (int) min(100, floor($currentRent->amount_paid / $currentRent->amount_due * 100))
+            : 0;
+        $otherOwed = max(0, $totalOutstanding - ($currentRent ? $currentRent->outstanding() : 0));
+        $trendMeta = [
+            'increasing' => ['label' => 'Increasing', 'badge' => 'danger', 'icon' => 'arrow-up-right'],
+            'decreasing' => ['label' => 'Decreasing', 'badge' => 'success', 'icon' => 'arrow-down-right'],
+        ][$behaviour['trend']] ?? ['label' => 'Unchanged', 'badge' => 'secondary', 'icon' => 'arrow-right'];
+        $shortcuts = [
+            ['Report a repair', 'bi-tools', route('tenant.maintenance.create')],
+            ['Payment history', 'bi-receipt', route('tenant.payments')],
+            ['Announcements', 'bi-megaphone', route('tenant.announcements.index')],
+            ['Property passport', 'bi-journal-text', route('tenant.passport.show')],
+        ];
+    @endphp
 
-    <!-- Rent Status Banner -->
-    @if($currentRent && $currentRent->status === 'paid')
-        <div class="alert alert-success d-flex align-items-center gap-3">
-            <i class="bi bi-check-circle-fill fs-4"></i>
-            <div>
-                <strong>Rent fully paid for {{ date('F Y') }}.</strong>
-                <div class="small">Thank you! Your payment has been received.</div>
-            </div>
-        </div>
-    @elseif($currentRent && $currentRent->status === 'overdue')
-        <div class="alert alert-danger d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
-                <div>
-                    <strong>Rent overdue for {{ date('F Y') }}.</strong>
-                    <div class="small">
-                        Outstanding balance: KES {{ number_format($currentRent->balance(), 2) }}.
-                        Please pay as soon as possible.
-                    </div>
-                </div>
-            </div>
-            <a href="{{ route('tenant.pay', $currentRent) }}" class="btn btn-danger">
-                <i class="bi bi-phone me-2"></i> Pay via M-Pesa
-            </a>
-        </div>
-    @elseif($currentRent)
-        <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <i class="bi bi-hourglass-split fs-4"></i>
-                <div>
-                    <strong>{{ ucfirst($currentRent->status) }} — {{ date('F Y') }}.</strong>
-                    <div class="small">
-                        Outstanding balance: KES {{ number_format($currentRent->balance(), 2) }}.
-                    </div>
-                </div>
-            </div>
-            <a href="{{ route('tenant.pay', $currentRent) }}" class="btn btn-primary">
-                <i class="bi bi-phone me-2"></i> Pay via M-Pesa
-            </a>
-        </div>
-    @endif
-
-    <!-- Stat Cards -->
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Monthly Rent</p>
-                        <h3 class="stat-value" style="font-size:1.3rem;">
-                            KES {{ number_format($tenant->unit->rent_amount, 2) }}
-                        </h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(89,38,200,0.08);">
-                        <i class="bi bi-cash-coin" style="color:#5926C8;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Outstanding Balance</p>
-                        <h3 class="stat-value" style="font-size:1.3rem;
-                            {{ $totalOutstanding > 0 ? 'color:#DC4545;' : 'color:#168653;' }}">
-                            KES {{ number_format($totalOutstanding, 2) }}
-                        </h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(244,197,66,0.18);">
-                        <i class="bi bi-exclamation-circle" style="color:#E99B20;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">This Month Status</p>
-                        <h3 class="stat-value" style="font-size:1rem; margin-top:6px;">
-                            @if($currentRent)
-                                <span class="badge rounded-pill
-                                    @if($currentRent->status === 'paid') bg-success
-                                    @elseif($currentRent->status === 'partial') bg-warning text-dark
-                                    @elseif($currentRent->status === 'overdue') bg-danger
-                                    @else bg-secondary
-                                    @endif" style="font-size:0.85rem;">
-                                    {{ ucfirst($currentRent->status) }}
-                                </span>
-                            @else
-                                <span class="text-muted" style="font-size:0.85rem;">No record</span>
-                            @endif
-                        </h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(22,134,83,0.12);">
-                        <i class="bi bi-calendar-check" style="color:#168653;"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <p class="stat-label">Due Date</p>
-                        <h3 class="stat-value" style="font-size:1rem; margin-top:6px;">
-                            @if($currentRent)
-                                {{ $currentRent->due_date->format('d M Y') }}
-                            @else
-                                <span class="text-muted">—</span>
-                            @endif
-                        </h3>
-                    </div>
-                    <div class="stat-icon" style="background:rgba(89,38,200,0.08);">
-                        <i class="bi bi-calendar-event" style="color:#5926C8;"></i>
-                    </div>
-                </div>
-            </div>
+    <div class="kp-page-header">
+        <div>
+            <h2 class="kp-page-title">{{ $greeting }}, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h2>
+            <p class="kp-page-subtitle">{{ $tenant->property->name }} &middot; Unit {{ $tenant->unit->unit_number }}</p>
         </div>
     </div>
 
-    <!-- My Tenancy -->
-    <div class="row g-4 mb-4">
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-xl-8">
+            <section class="kp-panel kp-rent h-100" aria-labelledby="rent-heading">
+                @if(! $currentRent)
+                    <h2 class="kp-card-title" id="rent-heading">{{ date('F Y') }} rent</h2>
+                    <div class="kp-rent-amount">Not billed yet</div>
+                    <p class="mb-0">
+                        Your rent record for this month has not been created. Your monthly rent is
+                        KES {{ number_format($tenant->unit->rent_amount, 0) }}. Contact your landlord if you want to pay now.
+                    </p>
+                @elseif($isPaid)
+                    <h2 class="kp-card-title" id="rent-heading"><i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Rent fully paid for {{ date('F Y') }}</h2>
+                    <div class="kp-rent-amount"><small>KES</small> {{ number_format($currentRent->amount_paid, 0) }}</div>
+                    <p class="mb-0">Thank you! Your payment has been received.@if($currentRent->transaction_code) Reference {{ $currentRent->transaction_code }}.@endif</p>
+                @else
+                    <div class="d-flex align-items-center justify-content-between gap-3">
+                        <h2 class="kp-card-title" id="rent-heading">{{ $isLate ? 'Rent overdue for' : 'Rent due for' }} {{ date('F Y') }}</h2>
+                        @if($isLate)<span class="kp-badge kp-badge-solid-danger">Overdue</span>@endif
+                    </div>
+                    <div class="kp-rent-amount"><small>KES</small> {{ number_format($currentRent->balance(), 0) }}</div>
+                    <div class="kp-progress mb-2" role="img" aria-label="{{ $paidPercent }}% of this month's rent paid">
+                        <span class="lime" style="width:{{ $paidPercent }}%"></span>
+                    </div>
+                    <p class="kp-rent-foot">
+                        <span>KES {{ number_format($currentRent->amount_paid, 0) }} of {{ number_format($currentRent->amount_due, 0) }} paid</span>
+                        <span>{{ $isLate ? 'Was due' : 'Due' }} {{ $currentRent->due_date->format('j F') }}</span>
+                    </p>
+                    <a href="{{ route('tenant.pay', $currentRent) }}" class="btn btn-gold btn-arrow">Pay via M-Pesa <x-arrow /></a>
+                @endif
+
+                @if($otherOwed > 0)
+                    <a href="{{ route('tenant.payments') }}" class="kp-panel-item is-on mt-3">
+                        <b class="kp-panel-count"><i class="bi bi-exclamation-lg" aria-hidden="true"></i></b>
+                        <span><strong>KES {{ number_format($otherOwed, 0) }} unpaid for other months</strong>See each month and its due date</span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @endif
+            </section>
+        </div>
+        <div class="col-12 col-xl-4">
+            <nav class="kp-shortcuts h-100" aria-label="Shortcuts">
+                @foreach($shortcuts as [$label, $icon, $url])
+                    <a href="{{ $url }}" class="kp-shortcut">
+                        <i class="bi {{ $icon }}" aria-hidden="true"></i>
+                        <span>{{ $label }}</span>
+                    </a>
+                @endforeach
+            </nav>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
         <div class="col-12 col-lg-6">
-            <div class="stat-card h-100">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h6 class="fw-bold mb-0"><i class="bi bi-shield-check me-2" style="color:#5926C8;"></i>Security Deposit</h6>
-                    <a href="{{ route('tenant.deposit.show') }}" class="btn btn-sm btn-outline-primary">View</a>
+            <div class="kp-card h-100">
+                <div class="kp-card-header">
+                    <h2 class="kp-card-title">My rent account</h2>
+                    <span class="badge bg-{{ $rentStatus['status']['bootstrap'] }}">{{ $rentStatus['status']['label'] }}</span>
+                </div>
+                <dl class="kp-details">
+                    <x-detail label="Monthly rent">KES {{ number_format($tenant->unit->rent_amount, 2) }}</x-detail>
+                    <x-detail label="Total charged">KES {{ number_format($rentStatus['charged'], 2) }}</x-detail>
+                    <x-detail label="Total paid" tone="success">KES {{ number_format($rentStatus['paid'], 2) }}</x-detail>
+                    <x-detail label="Outstanding" :tone="$rentStatus['outstanding'] > 0 ? 'danger' : 'success'">KES {{ number_format($rentStatus['outstanding'], 2) }}</x-detail>
+                    <x-detail label="Arrears" :tone="$rentStatus['arrears'] > 0 ? 'danger' : 'success'">KES {{ number_format($rentStatus['arrears'], 2) }}@if($rentStatus['max_overdue_days'] > 0) <small>({{ $rentStatus['max_overdue_days'] }} days)</small>@endif</x-detail>
+                    <x-detail label="Credit balance">KES {{ number_format($rentStatus['credit'], 2) }}</x-detail>
+                </dl>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="kp-card h-100">
+                <div class="kp-card-header">
+                    <h2 class="kp-card-title">Recent rent</h2>
+                    <a href="{{ route('tenant.payments') }}" class="btn btn-sm btn-outline-secondary">View all</a>
+                </div>
+                @forelse($recentPayments as $payment)
+                    <div class="kp-row">
+                        <div class="kp-row-main">
+                            <div class="kp-row-title">{{ $payment->monthName() }} {{ $payment->year }}</div>
+                            <div class="kp-row-meta">
+                                KES {{ number_format($payment->amount_paid, 0) }} of {{ number_format($payment->amount_due, 0) }}@if($payment->payment_date) &middot; {{ $payment->payment_date->format('d M Y') }}@endif
+                            </div>
+                        </div>
+                        <span class="badge bg-{{ ['paid' => 'success', 'partial' => 'warning', 'overdue' => 'danger'][$payment->status] ?? 'secondary' }}">{{ ucfirst($payment->status) }}</span>
+                    </div>
+                @empty
+                    <div class="kp-empty-inline">No payments recorded yet.</div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-4">
+            <div class="kp-card h-100">
+                <div class="kp-card-header">
+                    <h2 class="kp-card-title">Security deposit</h2>
+                    <a href="{{ route('tenant.deposit.show') }}" class="btn btn-sm btn-outline-secondary" aria-label="View security deposit">View</a>
                 </div>
                 @if($deposit)
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Status</span>
-                        <span class="badge kp-badge {{ $deposit->statusBadgeClass() }}">{{ $deposit->statusLabel() }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Required</span>
-                        <span class="fw-semibold">KES {{ number_format((float) $deposit->required_amount, 2) }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Received</span>
-                        <span class="fw-semibold text-success">KES {{ number_format((float) $deposit->received_amount, 2) }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Outstanding</span>
-                        <span class="fw-semibold {{ $deposit->outstanding() > 0 ? 'text-danger' : 'text-success' }}">
-                            KES {{ number_format($deposit->outstanding(), 2) }}
-                        </span>
-                    </div>
+                    <dl class="kp-details">
+                        <x-detail label="Status"><span class="kp-badge {{ $deposit->statusBadgeClass() }}">{{ $deposit->statusLabel() }}</span></x-detail>
+                        <x-detail label="Required">KES {{ number_format((float) $deposit->required_amount, 2) }}</x-detail>
+                        <x-detail label="Received" tone="success">KES {{ number_format((float) $deposit->received_amount, 2) }}</x-detail>
+                        <x-detail label="Outstanding" :tone="$deposit->outstanding() > 0 ? 'danger' : 'success'">KES {{ number_format($deposit->outstanding(), 2) }}</x-detail>
+                    </dl>
                 @else
                     <p class="text-muted mb-0">No security deposit is on record for your tenancy.</p>
                 @endif
             </div>
         </div>
-        <div class="col-12 col-lg-6">
-            <div class="stat-card h-100">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h6 class="fw-bold mb-0"><i class="bi bi-box-arrow-right me-2" style="color:#5926C8;"></i>Notice to Vacate</h6>
-                    <a href="{{ route('tenant.move-out.index') }}" class="btn btn-sm btn-outline-primary">View</a>
+        <div class="col-12 col-lg-4">
+            <div class="kp-card h-100">
+                <div class="kp-card-header">
+                    <h2 class="kp-card-title">Payment activity</h2>
+                    <span class="kp-card-subtitle">Last 6 months</span>
+                </div>
+                <dl class="kp-details">
+                    <x-detail label="Paid this month">KES {{ number_format($behaviour['paid_this_month'], 2) }}</x-detail>
+                    <x-detail label="Payments">{{ $behaviour['payments_count'] }}</x-detail>
+                    <x-detail label="Last payment">{{ $behaviour['last_payment_date']?->format('d M Y') ?? '—' }}</x-detail>
+                    <x-detail label="Balance trend"><span class="badge bg-{{ $trendMeta['badge'] }}"><i class="bi bi-{{ $trendMeta['icon'] }}" aria-hidden="true"></i>{{ $trendMeta['label'] }}</span></x-detail>
+                </dl>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="kp-card h-100">
+                <div class="kp-card-header">
+                    <h2 class="kp-card-title">Notice to vacate</h2>
+                    <a href="{{ route('tenant.move-out.index') }}" class="btn btn-sm btn-outline-secondary" aria-label="View notice to vacate">View</a>
                 </div>
                 @if($activeMoveOut)
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Status</span>
-                        <span class="badge kp-badge {{ $activeMoveOut->statusBadgeClass() }}">{{ $activeMoveOut->statusLabelText() }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Submitted</span>
-                        <span class="fw-semibold">{{ $activeMoveOut->submitted_at?->format('d M Y') ?? '—' }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Proposed move-out</span>
-                        <span class="fw-semibold">{{ $activeMoveOut->proposed_move_out_date?->format('d M Y') ?? '—' }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Earliest permitted</span>
-                        <span class="fw-semibold">{{ $activeMoveOut->earliest_permitted_date?->format('d M Y') ?? '—' }}</span>
-                    </div>
+                    <dl class="kp-details">
+                        <x-detail label="Status"><span class="kp-badge {{ $activeMoveOut->statusBadgeClass() }}">{{ $activeMoveOut->statusLabelText() }}</span></x-detail>
+                        <x-detail label="Submitted">{{ $activeMoveOut->submitted_at?->format('d M Y') ?? '—' }}</x-detail>
+                        <x-detail label="Proposed move-out">{{ $activeMoveOut->proposed_move_out_date?->format('d M Y') ?? '—' }}</x-detail>
+                        <x-detail label="Earliest permitted">{{ $activeMoveOut->earliest_permitted_date?->format('d M Y') ?? '—' }}</x-detail>
+                    </dl>
                 @else
-                    <p class="text-muted mb-0">No active notice to vacate. You can submit one from the Notice to Vacate page.</p>
+                    <p class="text-muted mb-0">You have no active notice. Open this page if you plan to move out.</p>
                 @endif
             </div>
         </div>
-    </div>
-
-    <!-- This Month Rent Status -->
-    @if($currentRent)
-    <div class="stat-card mb-4">
-        <h6 class="fw-bold mb-3 pb-2 border-bottom">
-            This Month — {{ date('F Y') }}
-        </h6>
-        <div class="row g-3">
-            <div class="col-sm-3">
-                <small class="text-muted d-block">Amount Due</small>
-                <span class="fw-semibold">
-                    KES {{ number_format($currentRent->amount_due, 2) }}
-                </span>
-            </div>
-            <div class="col-sm-3">
-                <small class="text-muted d-block">Amount Paid</small>
-                <span class="fw-semibold text-success">
-                    KES {{ number_format($currentRent->amount_paid, 2) }}
-                </span>
-            </div>
-            <div class="col-sm-3">
-                <small class="text-muted d-block">Balance</small>
-                <span class="fw-semibold
-                    {{ $currentRent->balance() > 0 ? 'text-danger' : 'text-success' }}">
-                    KES {{ number_format($currentRent->balance(), 2) }}
-                </span>
-            </div>
-            <div class="col-sm-3">
-                <small class="text-muted d-block">Transaction</small>
-                <span class="fw-semibold">
-                    {{ $currentRent->transaction_code ?? '—' }}
-                </span>
-            </div>
-        </div>
-    </div>
-    @else
-    <div class="alert alert-warning">
-        <i class="bi bi-info-circle me-2"></i>
-        No rent record has been generated for {{ date('F Y') }} yet.
-        Please contact your landlord.
-    </div>
-    @endif
-
-    <!-- Rent Status & Payment Behaviour -->
-    @php
-        $trendMeta = [
-            'increasing' => ['label' => 'Increasing', 'badge' => 'danger', 'icon' => 'arrow-up-right'],
-            'decreasing' => ['label' => 'Decreasing', 'badge' => 'success', 'icon' => 'arrow-down-right'],
-            'unchanged'  => ['label' => 'Unchanged', 'badge' => 'secondary', 'icon' => 'arrow-right'],
-        ][$behaviour['trend']] ?? ['label' => 'Unchanged', 'badge' => 'secondary', 'icon' => 'arrow-right'];
-    @endphp
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-lg-6">
-            <div class="stat-card h-100">
-                <h6 class="fw-bold mb-3 pb-2 border-bottom">My Rent Status</h6>
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="text-muted">Status</span>
-                    <span class="badge rounded-pill px-3 py-2"
-                          style="background:{{ $rentStatus['status']['color'] }}; font-size:0.85rem;">
-                        {{ $rentStatus['status']['label'] }}
-                    </span>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Total charged</span>
-                    <span class="fw-semibold">KES {{ number_format($rentStatus['charged'], 2) }}</span>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Total paid</span>
-                    <span class="fw-semibold text-success">KES {{ number_format($rentStatus['paid'], 2) }}</span>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Outstanding</span>
-                    <span class="fw-semibold {{ $rentStatus['outstanding'] > 0 ? 'text-danger' : 'text-success' }}">
-                        KES {{ number_format($rentStatus['outstanding'], 2) }}
-                    </span>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Arrears</span>
-                    <span class="fw-semibold {{ $rentStatus['arrears'] > 0 ? 'text-danger' : 'text-success' }}">
-                        KES {{ number_format($rentStatus['arrears'], 2) }}
-                        @if($rentStatus['max_overdue_days'] > 0)
-                            <small>({{ $rentStatus['max_overdue_days'] }} days)</small>
-                        @endif
-                    </span>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="text-muted">Credit balance</span>
-                    <span class="fw-semibold {{ $rentStatus['credit'] > 0 ? 'text-success' : 'text-muted' }}">
-                        KES {{ number_format($rentStatus['credit'], 2) }}
-                    </span>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-lg-6">
-            <div class="stat-card h-100">
-                <h6 class="fw-bold mb-3 pb-2 border-bottom">Payment Activity</h6>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Paid this month</span>
-                    <span class="fw-semibold">KES {{ number_format($behaviour['paid_this_month'], 2) }}</span>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Payments (6 months)</span>
-                    <span class="fw-semibold">{{ $behaviour['payments_count'] }}</span>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Last payment</span>
-                    <span class="fw-semibold">{{ $behaviour['last_payment_date']?->format('d M Y') ?? '—' }}</span>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span class="text-muted">Balance trend</span>
-                    <span class="badge bg-{{ $trendMeta['badge'] }}">
-                        <i class="bi bi-{{ $trendMeta['icon'] }} me-1"></i>{{ $trendMeta['label'] }}
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Recent Payments -->
-    <div class="stat-card">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-            <h6 class="fw-bold mb-0">Recent Payments</h6>
-            <a href="{{ route('tenant.payments') }}"
-               class="btn btn-sm btn-outline-primary">View All</a>
-        </div>
-
-        @if($recentPayments->isEmpty())
-            <div class="text-center py-4">
-                <i class="bi bi-receipt"
-                   style="font-size:2rem; color:#dee2e6;"></i>
-                <p class="mt-2 text-muted mb-0">No payments recorded yet.</p>
-            </div>
-        @else
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Period</th>
-                            <th>Amount Due</th>
-                            <th>Amount Paid</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($recentPayments as $payment)
-                        <tr>
-                            <td>{{ $payment->monthName() }} {{ $payment->year }}</td>
-                            <td>KES {{ number_format($payment->amount_due, 2) }}</td>
-                            <td>KES {{ number_format($payment->amount_paid, 2) }}</td>
-                            <td>
-                                {{ $payment->payment_date?->format('d M Y') ?? '—' }}
-                            </td>
-                            <td>
-                                <span class="badge rounded-pill
-                                    @if($payment->status === 'paid') bg-success
-                                    @elseif($payment->status === 'partial') bg-warning text-dark
-                                    @else bg-secondary
-                                    @endif">
-                                    {{ ucfirst($payment->status) }}
-                                </span>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
     </div>
 @endsection

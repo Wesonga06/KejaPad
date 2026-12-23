@@ -27,7 +27,7 @@
             @enderror
         </div>
 
-        <button type="submit" class="btn-auth">
+        <button type="submit" class="btn btn-primary w-100">
             <i class="bi bi-envelope me-2"></i> Email Password Reset Link
         </button>
     </form>
