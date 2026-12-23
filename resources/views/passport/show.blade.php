@@ -49,6 +49,10 @@
         'maintenance' => 'Maintenance',
         'documents' => 'Documents',
     ];
+    $ended = $ended ?? false;
+    if ($ended) {
+        $navTabs = ['inspections' => 'Inspections', 'documents' => 'Documents'];
+    }
 @endphp
 
 <div class="kp-page-header">
@@ -57,8 +61,9 @@
         <p class="kp-page-subtitle">
             <i class="bi bi-geo-alt me-1"></i>{{ $property->location }}
             &middot; <span class="text-muted">Passport</span> <strong>{{ $unit->passportCode() }}</strong>
-            &middot;
-                <span class="kp-badge {{ $unit->statusBadgeClass() }}">{{ ucfirst($unit->status) }}</span>
+            @unless($ended)
+                &middot; <span class="kp-badge {{ $unit->statusBadgeClass() }}">{{ ucfirst($unit->status) }}</span>
+            @endunless
         </p>
     </div>
     <div class="kp-page-actions">
@@ -80,6 +85,7 @@
     </div>
 @endif
 
+@unless($ended)
 <div class="row g-3 mb-3">
     <div class="col-6 col-md-3">
         <div class="kp-card kp-kpi h-100">
@@ -108,6 +114,7 @@
         </div>
     </div>
 </div>
+@endunless
 
 <ul class="nav nav-pills kp-tabs mb-3" aria-label="Passport sections">
     @foreach($navTabs as $key => $label)

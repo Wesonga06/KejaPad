@@ -350,12 +350,12 @@ Route::middleware(array_merge(['auth', 'role:tenant'], $verified))->prefix('tena
         Route::get('/payments', [TenantController::class, 'paymentHistory'])->name('payments');
 
         // Announcements
-        Route::get('/announcements', [TenantAnnouncementController::class, 'index'])->name('announcements.index');
+        Route::get('/announcements', [TenantAnnouncementController::class, 'index'])->middleware('tenant.active')->name('announcements.index');
 
         // Maintenance
         Route::get('/maintenance', [TenantMaintenanceController::class, 'index'])->name('maintenance.index');
-        Route::get('/maintenance/create', [TenantMaintenanceController::class, 'create'])->name('maintenance.create');
-        Route::post('/maintenance', [TenantMaintenanceController::class, 'store'])->name('maintenance.store');
+        Route::get('/maintenance/create', [TenantMaintenanceController::class, 'create'])->middleware('tenant.active')->name('maintenance.create');
+        Route::post('/maintenance', [TenantMaintenanceController::class, 'store'])->middleware('tenant.active')->name('maintenance.store');
         Route::get('/maintenance/{maintenance}', [TenantMaintenanceController::class, 'show'])->name('maintenance.show');
 
         // M-Pesa Payments
@@ -366,8 +366,8 @@ Route::middleware(array_merge(['auth', 'role:tenant'], $verified))->prefix('tena
 
         // Notice to Vacate
         Route::get('/move-out', [TenantMoveOutController::class, 'index'])->name('move-out.index');
-        Route::get('/move-out/create', [TenantMoveOutController::class, 'create'])->name('move-out.create');
-        Route::post('/move-out', [TenantMoveOutController::class, 'store'])->name('move-out.store');
+        Route::get('/move-out/create', [TenantMoveOutController::class, 'create'])->middleware('tenant.active')->name('move-out.create');
+        Route::post('/move-out', [TenantMoveOutController::class, 'store'])->middleware('tenant.active')->name('move-out.store');
         Route::get('/move-out/{moveOut}', [TenantMoveOutController::class, 'show'])->name('move-out.show');
         Route::patch('/move-out/{moveOut}/cancel', [TenantMoveOutController::class, 'cancel'])->name('move-out.cancel');
 

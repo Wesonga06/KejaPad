@@ -274,7 +274,7 @@ class MoveOutWorkflowTest extends TestCase
         $this->assertFalse($tenant->fresh()->is_active);
         $this->assertTrue($remainingTenant->fresh()->is_active);
         $this->assertSame('occupied', $unit->fresh()->status);
-        $this->assertFalse($user->fresh()->is_active);
+        $this->assertTrue($user->fresh()->is_active);
         $this->assertTrue($remainingUser->fresh()->is_active);
     }
 }

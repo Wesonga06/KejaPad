@@ -50,28 +50,36 @@ class TenantPassportController extends Controller
             ->where('visibility', UnitDocument::VISIBILITY_TENANT)
             ->with('uploadedBy')
             ->latest()
-            ->get();
+            ->get()
+            ->filter(fn (UnitDocument $document) => $tenant->canSeeDocument($document))
+            ->values();
 
         $inspections = $unit->inspections()
             ->where(function ($query) use ($tenant) {
                 $query->where('tenant_id', $tenant->id)
-                    ->orWhereNull('tenant_id');
+                    ->when($tenant->is_active, fn ($query) => $query->orWhereNull('tenant_id'));
             })
             ->with(['inspectedBy'])
             ->latest('inspection_date')
             ->get();
 
         $tab = $request->string('tab')->toString() ?: 'overview';
+        $ended = ! $tenant->is_active;
+
+        if ($ended && $tab !== 'documents') {
+            $tab = 'inspections';
+        }
 
         return view('passport.show', [
             'mode' => 'tenant',
+            'ended' => $ended,
             'property' => $unit->property,
             'unit' => $unit,
-            'overview' => $this->passport->overview($unit),
-            'condition' => $this->passport->conditionSummary($unit),
+            'overview' => $ended ? [] : $this->passport->overview($unit),
+            'condition' => $ended ? [] : $this->passport->conditionSummary($unit),
             'comparison' => [],
-            'timeline' => $this->timeline->build($unit, $filters, $viewer),
-            'recentActivity' => $this->passport->recentActivity($unit, $viewer, 6),
+            'timeline' => $ended ? collect() : $this->timeline->build($unit, $filters, $viewer),
+            'recentActivity' => $ended ? collect() : $this->passport->recentActivity($unit, $viewer, 6),
             'inspections' => $inspections,
             'documents' => $documents,
             'maintenance' => $unit->maintenanceRequests()->where('tenant_id', $tenant->id)->latest()->get(),

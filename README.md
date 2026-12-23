@@ -29,6 +29,7 @@ Public registration is limited to `landlord`, `caretaker`, and `tenant`. A super
 must approve a new landlord before they can use the app. A tenant sees rent and
 tenancy pages only once their login is linked to a unit; landlords create that login
 when they add the tenant, or invite an account the tenant already has.
+After a tenancy ends, the login keeps working and shows that tenancy's records only.
 
 ## Getting Started
 
@@ -158,8 +159,6 @@ workflows run daily at their configured times in `routes/console.php`.
 - **Email and SMS** are not delivered until providers are configured. By default, email is
   only written to the log.
 - **Moving a tenant to another unit** is not supported yet.
-- **Ending a tenancy** disables the tenant's login. An administrator must reactivate it before
-  the tenant can be invited to a new unit.
 
 Set `CONTACT_EMAIL` when deploying to show a contact address on the landing page.
 

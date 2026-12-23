@@ -11,7 +11,7 @@
             </p>
         </div>
         <div class="kp-page-actions">
-            @if(! $active)
+            @if(! $active && $tenant->is_active)
                 <a href="{{ route('tenant.move-out.create') }}" class="btn btn-primary">
                     <i class="bi bi-box-arrow-right me-2"></i> Submit Notice to Vacate
                 </a>
@@ -19,6 +19,7 @@
         </div>
     </div>
 
+    @if($tenant->is_active)
     <div class="kp-card mb-4" style="border-left:4px solid var(--kp-gold);">
         <div class="d-flex align-items-start gap-3">
             <i class="bi bi-info-circle" style="font-size:1.3rem; color:var(--kp-warning);"></i>
@@ -30,6 +31,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     @if($active)
         <div class="kp-card mb-4">
@@ -58,11 +60,13 @@
             @endif
             <div class="d-flex gap-2 mt-3">
                 <a href="{{ route('tenant.move-out.show', $active) }}" class="btn btn-outline-primary">View Details</a>
+                @can('cancel', $active)
                 <form method="POST" action="{{ route('tenant.move-out.cancel', $active) }}"
                       onsubmit="return confirm('Cancel your Notice to Vacate?');">
                     @csrf @method('PATCH')
                     <button class="btn btn-outline-danger">Cancel Request</button>
                 </form>
+                @endcan
             </div>
         </div>
     @endif

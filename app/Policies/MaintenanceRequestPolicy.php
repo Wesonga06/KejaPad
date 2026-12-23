@@ -31,7 +31,7 @@ class MaintenanceRequestPolicy
 
     public function create(User $user): bool
     {
-        return $user->isTenant();
+        return $user->isTenant() && $user->hasActiveTenancy();
     }
 
     public function update(User $user, MaintenanceRequest $request): bool

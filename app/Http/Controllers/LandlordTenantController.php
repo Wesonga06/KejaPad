@@ -224,16 +224,6 @@ class LandlordTenantController extends Controller
                 $unit->update(['status' => 'vacant']);
                 $unitVacant = true;
             }
-
-            if ($tenant->user_id) {
-                $hasOtherActiveTenancy = Tenant::where('user_id', $tenant->user_id)
-                    ->where('is_active', true)
-                    ->exists();
-
-                if (! $hasOtherActiveTenancy) {
-                    User::query()->whereKey($tenant->user_id)->lockForUpdate()->first()?->update(['is_active' => false]);
-                }
-            }
         });
 
         return back()->with('success', $unitVacant

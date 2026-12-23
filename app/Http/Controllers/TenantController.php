@@ -20,6 +20,14 @@ class TenantController extends Controller
             return view('tenant.no-profile');
         }
 
+        if (! $tenant->is_active) {
+            return view('tenant.former', [
+                'tenant' => $tenant,
+                'rentStatus' => $status->summary($tenant),
+                'deposit' => $tenant->securityDeposit,
+            ]);
+        }
+
         // Current month rent record
         $currentRent = RentRecord::where('tenant_id', $tenant->id)
             ->where('month', date('n'))

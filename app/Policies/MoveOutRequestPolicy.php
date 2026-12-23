@@ -31,7 +31,7 @@ class MoveOutRequestPolicy
 
     public function create(User $user): bool
     {
-        return $user->isTenant() && $user->tenantProfile()->exists();
+        return $user->isTenant() && $user->hasActiveTenancy();
     }
 
     public function review(User $user, MoveOutRequest $moveOut): bool
@@ -51,6 +51,8 @@ class MoveOutRequestPolicy
 
     public function cancel(User $user, MoveOutRequest $moveOut): bool
     {
-        return $moveOut->isOpen() && $moveOut->tenant?->user_id === $user->id;
+        return $moveOut->isOpen()
+            && $moveOut->tenant?->user_id === $user->id
+            && $moveOut->tenant->is_active;
     }
 }

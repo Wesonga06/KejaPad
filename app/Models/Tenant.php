@@ -52,6 +52,20 @@ class Tenant extends Model
         return $this->belongsTo(Property::class)->withTrashed();
     }
 
+    public function canSeeDocument(UnitDocument $document): bool
+    {
+        if ((int) $document->unit_id !== (int) $this->unit_id || ! $document->isTenantVisible()) {
+            return false;
+        }
+
+        if ($this->is_active) {
+            return true;
+        }
+
+        return $this->move_out_date !== null
+            && $document->created_at->between($this->move_in_date->copy()->startOfDay(), $this->move_out_date->copy()->endOfDay());
+    }
+
     // Tenant belongs to a unit
     public function unit()
     {

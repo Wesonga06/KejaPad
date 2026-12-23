@@ -12,6 +12,10 @@ class TenantDepositController extends Controller
             ->with(['property', 'unit'])
             ->firstOrFail();
 
+        if (! $tenant->is_active && ! $tenant->securityDeposit) {
+            return redirect()->route('tenant.dashboard')->with('error', 'No security deposit is on record for this tenancy.');
+        }
+
         $deposit = $tenant->securityDeposit ?? $service->ensureForTenant($tenant);
 
         $this->authorize('view', $deposit);

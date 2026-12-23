@@ -81,6 +81,7 @@
         <i class="bi bi-gear"></i> Settings
     </a>
 @elseif($role === 'tenant')
+    @php($tenancyEnded = auth()->user()->tenantProfile()->exists() && ! auth()->user()->hasActiveTenancy())
     <div class="nav-section-title">Main</div>
     <a href="{{ route('tenant.dashboard') }}"
        class="nav-link {{ request()->routeIs('tenant.dashboard') ? 'active' : '' }}">
@@ -90,10 +91,12 @@
        class="nav-link {{ request()->routeIs('tenant.payments') || request()->routeIs('tenant.pay*') ? 'active' : '' }}">
         <i class="bi bi-receipt"></i> Payment History
     </a>
+    @unless($tenancyEnded)
     <a href="{{ route('tenant.announcements.index') }}"
        class="nav-link {{ request()->routeIs('tenant.announcements.*') ? 'active' : '' }}">
         <i class="bi bi-megaphone"></i> Announcements
     </a>
+    @endunless
     <a href="{{ route('tenant.maintenance.index') }}"
        class="nav-link {{ request()->routeIs('tenant.maintenance.*') ? 'active' : '' }}">
         <i class="bi bi-tools"></i> Maintenance
@@ -105,7 +108,7 @@
     <div class="nav-section-title">My Tenancy</div>
     <a href="{{ route('tenant.passport.show') }}"
        class="nav-link {{ request()->routeIs('tenant.passport.*') ? 'active' : '' }}">
-        <i class="bi bi-journal-text"></i> Property Passport
+        <i class="bi bi-journal-text"></i> {{ $tenancyEnded ? 'Tenancy Records' : 'Property Passport' }}
     </a>
     <a href="{{ route('tenant.move-out.index') }}"
        class="nav-link {{ request()->routeIs('tenant.move-out.*') ? 'active' : '' }}">

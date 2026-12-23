@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureLandlordApproved;
+use App\Http\Middleware\EnsureTenancyIsActive;
 use App\Http\Middleware\EnsureTenantHasTenancy;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'landlord.approved' => EnsureLandlordApproved::class,
+            'tenant.active' => EnsureTenancyIsActive::class,
             'tenant.linked' => EnsureTenantHasTenancy::class,
         ]);
 
