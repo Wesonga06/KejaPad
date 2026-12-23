@@ -8,4 +8,4 @@ if [ ! -f storage/.docker-seeded ]; then
     touch storage/.docker-seeded
 fi
 
-exec apache2-foreground
+exec php artisan serve --host=0.0.0.0 --port=8080 --no-reload

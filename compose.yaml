@@ -3,8 +3,10 @@ name: kejapad
 x-app: &app
   build: .
   image: kejapad-app
+  init: true
   restart: unless-stopped
   environment:
+    PHP_CLI_SERVER_WORKERS: 4
     APP_URL: http://localhost:${APP_PORT:-8000}
     MPESA_ENV:
     MPESA_CONSUMER_KEY:
@@ -34,7 +36,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/up"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/up"]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -48,7 +50,10 @@ services:
         condition: service_healthy
 
   db:
-    image: mysql:8.4
+    build:
+      context: docker
+      dockerfile: mysql.Dockerfile
+    image: kejapad-db
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: kejapad

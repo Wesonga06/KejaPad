@@ -60,6 +60,8 @@ docker compose down --volumes                    # stop and delete the database 
 - Port 8000 taken? Set `APP_PORT=8001` in `.env` and run setup again.
 - Docker reads only `APP_PORT` and the `MPESA_*` values from your `.env`. Its other settings
   are in `docker/app.env`; changing them needs another setup run.
+- To pick up security fixes, run `docker compose build --pull --no-cache`, then setup again.
+  Check the packages with `composer audit` and `pnpm audit`.
 - This is for local development. It uses known passwords and debug mode, so do not deploy it.
 
 ### Without Docker

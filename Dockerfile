@@ -7,27 +7,26 @@ COPY resources ./resources
 COPY public ./public
 RUN pnpm run build
 
-FROM php:8.4-apache
+FROM php:8.4-cli-alpine
 WORKDIR /var/www/html
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev unzip \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache freetype libjpeg-turbo libpng libwebp libzip \
+    && apk add --no-cache --virtual .build $PHPIZE_DEPS freetype-dev libjpeg-turbo-dev libpng-dev libwebp-dev libzip-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd pcntl pdo_mysql zip \
-    && docker-php-ext-enable opcache \
-    && a2enmod rewrite \
-    && rm -rf /var/lib/apt/lists/*
+    && apk del .build
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/kejapad.ini
-COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
-COPY docker/ports.conf /etc/apache2/ports.conf
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-RUN chown www-data:www-data /var/www /var/www/html
+RUN chown www-data:www-data /var/www/html
 USER www-data
 
 COPY --chown=www-data:www-data composer.json composer.lock ./
-RUN composer install --no-interaction --no-progress --no-scripts --no-autoloader
+RUN composer install --no-interaction --no-progress --no-scripts --no-autoloader \
+    && composer clear-cache \
+    && find vendor -mindepth 3 \( -name composer.lock -o -name .github \) -prune -exec rm -rf {} +
 
 COPY --chown=www-data:www-data . .
 COPY --chown=www-data:www-data docker/app.env .env
