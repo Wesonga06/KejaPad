@@ -145,7 +145,12 @@ class User extends Authenticatable implements MustVerifyEmail
     // User has one tenant profile
     public function tenantProfile()
     {
-        return $this->hasOne(Tenant::class);
+        return $this->hasOne(Tenant::class)->orderByDesc('is_active')->orderByDesc('id');
+    }
+
+    public function tenancyInvitations()
+    {
+        return $this->hasMany(Tenant::class, 'invited_user_id')->where('is_active', true);
     }
 
     // User (landlord) has many properties

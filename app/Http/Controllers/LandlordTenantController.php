@@ -13,6 +13,7 @@ use App\Services\DepositService;
 use App\Services\PaymentBehaviourService;
 use App\Services\RentAllocationService;
 use App\Services\RentStatusService;
+use App\Services\TenantInvitationService;
 use App\Services\TurnoverService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -84,18 +85,14 @@ class LandlordTenantController extends Controller
     }
 
     // Store new tenant
-    public function store(StoreTenantRequest $request, DepositService $deposits, TurnoverService $turnovers)
+    public function store(StoreTenantRequest $request, DepositService $deposits, TurnoverService $turnovers, TenantInvitationService $invitations)
     {
         $property = Property::findOrFail($request->property_id);
         $this->authorize('view', $property);
 
-        if ($request->filled('create_account') && $request->filled('email')) {
-            $request->validate([
-                'password' => 'required|min:8|confirmed',
-            ]);
-        }
+        $invites = $request->boolean('create_account') && $request->existingAccount();
 
-        return DB::transaction(function () use ($request, $property, $deposits, $turnovers) {
+        return DB::transaction(function () use ($request, $property, $deposits, $turnovers, $invitations, $invites) {
             $unit = Unit::query()->whereKey($request->unit_id)->lockForUpdate()->firstOrFail();
 
             if ((int) $unit->property_id !== (int) $property->id) {
@@ -112,13 +109,7 @@ class LandlordTenantController extends Controller
 
             $userId = null;
 
-            if ($request->filled('create_account') && $request->filled('email')) {
-                if (User::where('email', $request->email)->exists()) {
-                    throw ValidationException::withMessages([
-                        'email' => 'This email is already registered.',
-                    ]);
-                }
-
+            if ($request->boolean('create_account') && ! $invites) {
                 $user = User::create([
                     'name' => $request->full_name,
                     'email' => $request->email,
@@ -145,6 +136,12 @@ class LandlordTenantController extends Controller
                 'is_active' => true,
             ]);
 
+            if ($invites) {
+                $invitations->invite($tenant, $request->email, $request->user());
+            }
+
+            $invited = $invites ? ' An invitation was sent to their existing account.' : '';
+
             $deposits->ensureForTenant($tenant, (float) $unit->rent_amount);
 
             if (config('tenancy.require_deposit_before_move_in', true)) {
@@ -154,14 +151,14 @@ class LandlordTenantController extends Controller
                 return redirect()->route('landlord.tenants.index')
                     ->with('success', $tenant->full_name.' added. The unit is reserved pending '
                         .'verification of the KES '.number_format($deposits->requiredAmount((float) $unit->rent_amount), 2)
-                        .' security deposit before move-in.');
+                        .' security deposit before move-in.'.$invited);
             }
 
             $unit->update(['status' => 'occupied']);
             $turnovers->linkIncomingTenant($unit->fresh(), $tenant, auth()->user());
 
             return redirect()->route('landlord.tenants.index')
-                ->with('success', 'Tenant added successfully.');
+                ->with('success', 'Tenant added successfully.'.$invited);
         });
     }
 
@@ -215,6 +212,7 @@ class LandlordTenantController extends Controller
 
             $tenant->update([
                 'is_active' => false,
+                'invited_user_id' => null,
                 'move_out_date' => now()->toDateString(),
             ]);
 
@@ -248,7 +246,7 @@ class LandlordTenantController extends Controller
     {
         $this->authorize('view', $tenant);
 
-        $tenant->load(['property', 'unit']);
+        $tenant->load(['property', 'unit', 'user', 'invitedUser']);
 
         $summary = $status->summary($tenant);
         $breakdown = $status->breakdown($tenant);

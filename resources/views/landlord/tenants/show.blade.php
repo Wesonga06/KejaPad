@@ -128,6 +128,38 @@
                     </div>
                 </div>
             </div>
+            @if($tenant->is_active || $tenant->user)
+            <div class="kp-card mb-3" id="login">
+                <h2 class="kp-card-title">Tenant login</h2>
+                @if($tenant->user)
+                    <p class="mb-0">Linked to <strong>{{ $tenant->user->name }}</strong> ({{ $tenant->user->email }}).</p>
+                @elseif($tenant->invitedUser)
+                    <p>Waiting for <strong>{{ $tenant->invitedUser->email }}</strong> to accept your invitation.</p>
+                    <form method="POST" action="{{ route('landlord.tenants.invitation.destroy', $tenant) }}">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel invitation</button>
+                    </form>
+                @else
+                    <p class="text-muted">
+                        @if($tenant->invitation_declined_at)
+                            Your last invitation was declined on {{ $tenant->invitation_declined_at->format('d M Y') }}.
+                        @endif
+                        No account is linked. If the tenant has registered on KejaPad, invite them by email.
+                    </p>
+                    <form method="POST" action="{{ route('landlord.tenants.invitation.store', $tenant) }}" class="row g-2 align-items-start">
+                        @csrf
+                        <div class="col-12 col-md-6">
+                            <label class="visually-hidden" for="invite_email">Tenant's account email</label>
+                            <input type="email" name="email" id="invite_email" required placeholder="tenant@email.com"
+                                   class="form-control @error('email', 'invitation') is-invalid @enderror"
+                                   value="{{ $errors->invitation->any() ? old('email') : $tenant->email }}">
+                            @error('email', 'invitation') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-auto"><button type="submit" class="btn btn-primary">Send invitation</button></div>
+                    </form>
+                @endif
+            </div>
+            @endif
             <div class="row g-3">
                 <div class="col-12 col-xl-4">
                     <div class="kp-card h-100">

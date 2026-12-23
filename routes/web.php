@@ -45,6 +45,7 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\TenantAnnouncementController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantDepositController;
+use App\Http\Controllers\TenantInvitationController;
 use App\Http\Controllers\TenantMaintenanceController;
 use App\Http\Controllers\TenantMoveOutController;
 use App\Http\Controllers\TenantPassportController;
@@ -189,6 +190,8 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::get('/tenants/{tenant}', [LandlordTenantController::class, 'show'])->name('tenants.show');
     Route::get('/tenants/{tenant}/edit', [LandlordTenantController::class, 'edit'])->name('tenants.edit');
     Route::put('/tenants/{tenant}', [LandlordTenantController::class, 'update'])->name('tenants.update');
+    Route::post('/tenants/{tenant}/invitation', [TenantInvitationController::class, 'store'])->name('tenants.invitation.store');
+    Route::delete('/tenants/{tenant}/invitation', [TenantInvitationController::class, 'destroy'])->name('tenants.invitation.destroy');
     Route::patch('/tenants/{tenant}/deactivate', [LandlordTenantController::class, 'deactivate'])->name('tenants.deactivate');
     Route::get('/properties/{property}/get-units', [LandlordTenantController::class, 'getUnits'])->name('properties.get-units');
 
@@ -340,6 +343,8 @@ Route::middleware(array_merge(['auth', 'role:tenant'], $verified))->prefix('tena
     Route::get('/dashboard', [TenantController::class, 'dashboard'])->name('dashboard');
     Route::get('/profile', [TenantController::class, 'profile'])->name('profile');
     Route::put('/profile', [TenantController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/invitations/{tenant}/accept', [TenantInvitationController::class, 'accept'])->name('invitations.accept');
+    Route::post('/invitations/{tenant}/decline', [TenantInvitationController::class, 'decline'])->name('invitations.decline');
 
     Route::middleware('tenant.linked')->group(function () {
         Route::get('/payments', [TenantController::class, 'paymentHistory'])->name('payments');

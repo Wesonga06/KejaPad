@@ -3,6 +3,9 @@
 @section('page-title', 'Account Setup Pending')
 
 @section('content')
+    @include('tenant.partials.invitations')
+
+    @if(auth()->user()->tenancyInvitations()->doesntExist())
     <div class="kp-card kp-state" role="status">
         <div class="kp-state-icon is-waiting"><i class="bi bi-house-door" aria-hidden="true"></i></div>
         <h2>Your unit isn't linked yet</h2>
@@ -15,4 +18,5 @@
             <a href="{{ route('tenant.profile') }}" class="btn btn-outline-secondary">My profile</a>
         </div>
     </div>
+    @endif
 @endsection

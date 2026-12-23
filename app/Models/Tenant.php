@@ -11,6 +11,8 @@ class Tenant extends Model
 
     protected $fillable = [
         'user_id',
+        'invited_user_id',
+        'invitation_declined_at',
         'property_id',
         'unit_id',
         'full_name',
@@ -29,6 +31,7 @@ class Tenant extends Model
         'move_in_date' => 'date',
         'move_out_date' => 'date',
         'lease_end_date' => 'date',
+        'invitation_declined_at' => 'datetime',
         'is_active' => 'boolean',
     ];
 
@@ -36,6 +39,11 @@ class Tenant extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function invitedUser()
+    {
+        return $this->belongsTo(User::class, 'invited_user_id');
     }
 
     // Tenant belongs to a property

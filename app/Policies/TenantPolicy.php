@@ -32,6 +32,11 @@ class TenantPolicy
         return $tenant->property->user_id === $user->id;
     }
 
+    public function answerInvitation(User $user, Tenant $tenant): bool
+    {
+        return $user->isTenant() && $tenant->invited_user_id === $user->id;
+    }
+
     public function deactivate(User $user, Tenant $tenant): bool
     {
         return $tenant->property->user_id === $user->id;

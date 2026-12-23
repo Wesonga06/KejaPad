@@ -138,10 +138,10 @@
                 <input class="form-check-input" type="checkbox" id="createAccount"
                        name="create_account" value="1" {{ old('create_account') ? 'checked' : '' }}>
                 <label class="form-check-label fw-semibold" for="createAccount">
-                    Create a login account for this tenant
+                    Give this tenant a login
                 </label>
                 <div class="text-muted" style="font-size:0.82rem;">
-                    The tenant will be able to log in and view their rent balance and payment history.
+                    They can sign in to pay rent and see their balance. This needs their email above. If they already have a KejaPad account, leave the password blank and they will get an invitation to accept.
                 </div>
             </div>
 
@@ -180,6 +180,8 @@
     createAccountToggle.addEventListener('change', function () {
         accountFields.style.display = this.checked ? 'block' : 'none';
     });
+
+    accountFields.style.display = createAccountToggle.checked ? 'block' : 'none';
 
     // Load vacant units when property is selected
     const propertySelect = document.getElementById('propertySelect');

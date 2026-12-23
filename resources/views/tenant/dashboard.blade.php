@@ -24,6 +24,8 @@
         ];
     @endphp
 
+    @include('tenant.partials.invitations')
+
     <div class="kp-page-header">
         <div>
             <h2 class="kp-page-title">{{ $greeting }}, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h2>

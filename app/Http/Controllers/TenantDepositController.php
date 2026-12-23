@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tenant;
 use App\Services\DepositService;
 
 class TenantDepositController extends Controller
 {
     public function show(DepositService $service)
     {
-        $tenant = Tenant::where('user_id', auth()->id())
+        $tenant = auth()->user()->tenantProfile()
             ->with(['property', 'unit'])
             ->firstOrFail();
 

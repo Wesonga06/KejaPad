@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Tenant\UpdateTenantProfileRequest;
 use App\Models\RentRecord;
-use App\Models\Tenant;
 use App\Services\PaymentBehaviourService;
 use App\Services\RentStatusService;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +12,7 @@ class TenantController extends Controller
 {
     public function dashboard(RentStatusService $status, PaymentBehaviourService $behaviour)
     {
-        $tenant = Tenant::where('user_id', auth()->id())
+        $tenant = auth()->user()->tenantProfile()
             ->with(['property', 'unit'])
             ->first();
 
@@ -62,7 +61,7 @@ class TenantController extends Controller
 
     public function paymentHistory(RentStatusService $status, PaymentBehaviourService $behaviour)
     {
-        $tenant = Tenant::where('user_id', auth()->id())->firstOrFail();
+        $tenant = auth()->user()->tenantProfile()->firstOrFail();
 
         $base = RentRecord::where('tenant_id', $tenant->id);
 
@@ -91,7 +90,7 @@ class TenantController extends Controller
 
     public function profile()
     {
-        $tenant = Tenant::where('user_id', auth()->id())
+        $tenant = auth()->user()->tenantProfile()
             ->with(['property', 'unit'])
             ->first();
 
