@@ -10,7 +10,7 @@ archives it, so its tenant, rent and payment records are kept.
 ## Tech Stack
 
 - **Laravel 13** on **PHP 8.3** or newer
-- **MySQL** in production; **SQLite** for the example env / tests
+- **MySQL** in production and Docker; **SQLite** for the example env and tests
 - Blade + Bootstrap 5 UI
 - `barryvdh/laravel-dompdf` (PDF reports) and `maatwebsite/excel` (Excel exports)
 - `simplesoftwareio/simple-qrcode`
@@ -30,47 +30,69 @@ must approve a new landlord before they can use the app. A tenant sees rent and
 tenancy pages only once their login is linked to a unit; landlords create that login
 when they add the tenant.
 
-## Prerequisites
-
-Install PHP 8.3 or newer, Composer and Node.js, plus the PHP extensions below. The
-package names use PHP 8.4; change the number to match your version (`php -v`).
-
-**SQLite** (used by default in development/tests):
-
-```sh
-# Ubuntu/Debian
-sudo apt install php8.4-sqlite3
-```
-
-**MySQL** (production): set `DB_CONNECTION=mysql` and the `DB_*` credentials in `.env`, then ensure `php8.4-mysql` is installed:
-
-```sh
-sudo apt install php8.4-mysql
-```
-
 ## Getting Started
 
+### With Docker (recommended)
+
+Install [Docker](https://docs.docker.com/get-docker/), start it, then run one command from
+the project folder:
+
+| System | Command |
+| --- | --- |
+| Linux, macOS | `./setup.sh` |
+| Windows | `.\setup.bat` |
+
+This builds the app, starts MySQL and the scheduler, creates the tables and adds the demo
+accounts below. Open http://localhost:8000 when it finishes. The first run takes a few
+minutes; it is safe to run again.
+
 ```sh
-composer install
-copy .env.example .env        # Windows; use `cp` on Unix
-php artisan key:generate
-php artisan migrate
-php artisan storage:link       # makes uploaded photos visible
-npm install
-npm run build
+docker compose down                              # stop, keeping your data
+docker compose logs -f app                       # follow the app's output
+docker compose exec app php artisan test         # run the tests
+docker compose down --volumes                    # stop and delete the database and uploads
+```
+
+- Changes to PHP, Blade, `public/css` and `public/js` files show on refresh. Run setup again
+  after changing Composer or pnpm packages, `bootstrap/`, or anything in `resources/css` or
+  `resources/js`.
+- Run `make:*` and Pint outside Docker: the source folders are read-only in the container.
+- Port 8000 taken? Set `APP_PORT=8001` in `.env` and run setup again.
+- Docker reads only `APP_PORT` and the `MPESA_*` values from your `.env`. Its other settings
+  are in `docker/app.env`; changing them needs another setup run.
+- This is for local development. It uses known passwords and debug mode, so do not deploy it.
+
+### Without Docker
+
+Install PHP 8.3 or newer, Composer, Node.js and [pnpm](https://pnpm.io/installation). PHP
+needs the `curl`, `dom`, `gd`, `mbstring`, `sqlite3` and `zip` extensions. On Ubuntu or
+Debian, change 8.4 to match your version (`php -v`):
+
+```sh
+sudo apt install php8.4-curl php8.4-gd php8.4-mbstring php8.4-sqlite3 php8.4-xml php8.4-zip
+```
+
+Then, on any system:
+
+```sh
+composer setup
 php artisan serve
 ```
 
+`composer setup` installs the packages, creates `.env` and the app key, prepares the SQLite
+database with the demo accounts, and builds the assets. Running it again keeps your key and
+data. To use MySQL instead, install `php8.4-mysql` and set `DB_CONNECTION=mysql` and the
+`DB_*` values in `.env`.
+
+### M-Pesa
+
 Configure the M-Pesa (Daraja) credentials in `.env` — see `.env.example` for the full
-`MPESA_*` list.
+`MPESA_*` list. With Docker, run setup again after changing them.
 
 ### Development Users
 
-Seed the database with one pre-approved account per role (all use `password` as the password):
-
-```sh
-php artisan db:seed
-```
+Both setups create one pre-approved account per role (all use `password` as the password).
+To add them yourself, run `php artisan db:seed`.
 
 | Role | Email |
 | --- | --- |

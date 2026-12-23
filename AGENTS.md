@@ -11,6 +11,9 @@ collection. See `README.md` for the full overview. Roles: `super_admin`, `landlo
 ## Commands
 
 ```sh
+./setup.sh                 # full Docker setup (setup.bat on Windows)
+composer setup             # setup without Docker
+pnpm run build             # build assets (use pnpm, not npm)
 php artisan test           # run the test suite
 vendor/bin/pint            # format code; run on the files you touch
 php artisan migrate        # migrations (SQLite by default; MySQL in production)
