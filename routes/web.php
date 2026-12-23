@@ -52,6 +52,7 @@ use App\Http\Controllers\TenantMoveOutController;
 use App\Http\Controllers\TenantPassportController;
 use App\Http\Controllers\TenantSettlementController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UnitTransferController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UtilityChargeController;
 use App\Http\Controllers\UtilityController;
@@ -59,6 +60,8 @@ use Illuminate\Support\Facades\Route;
 
 // Landing Page
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/robots.txt', [LandingController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->name('sitemap');
 Route::get('/qrcode', [LandingController::class, 'qrcode'])->name('qrcode');
 
 // Redirect after login based on role
@@ -77,7 +80,7 @@ Route::middleware('auth')->get('/dashboard', function () {
 $verified = config('app.email_verification') ? ['verified'] : [];
 
 // Super Admin Routes
-Route::middleware(array_merge(['auth', 'role:super_admin'], $verified))->prefix('super-admin')->name('super_admin.')->group(function () {
+Route::middleware(array_merge(['admin.hidden', 'auth', 'role:super_admin'], $verified))->prefix('super-admin')->name('super_admin.')->group(function () {
     Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])->name('dashboard');
 
     // User Management
@@ -195,6 +198,8 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::put('/tenants/{tenant}', [LandlordTenantController::class, 'update'])->name('tenants.update');
     Route::post('/tenants/{tenant}/invitation', [TenantInvitationController::class, 'store'])->name('tenants.invitation.store');
     Route::delete('/tenants/{tenant}/invitation', [TenantInvitationController::class, 'destroy'])->name('tenants.invitation.destroy');
+    Route::get('/tenants/{tenant}/move', [UnitTransferController::class, 'create'])->name('tenants.move.create');
+    Route::post('/tenants/{tenant}/move', [UnitTransferController::class, 'store'])->name('tenants.move.store');
     Route::patch('/tenants/{tenant}/deactivate', [LandlordTenantController::class, 'deactivate'])->name('tenants.deactivate');
     Route::get('/properties/{property}/get-units', [LandlordTenantController::class, 'getUnits'])->name('properties.get-units');
 

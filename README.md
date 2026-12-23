@@ -21,7 +21,7 @@ archives it, so its tenant, rent and payment records are kept.
 | Role | Capabilities |
 | --- | --- |
 | `super_admin` | Manage users, review landlord applications, approve payment reversals, configure payments, SMS and system settings, view system reports |
-| `landlord` | Properties, units, tenants, rent, optional utility charges, arrears, deposits, move-outs, turnovers, maintenance, caretakers, announcements, reports, M-Pesa payments |
+| `landlord` | Properties, units, tenants, rent, optional utility charges, moving tenants between units, arrears, deposits, move-outs, turnovers, maintenance, caretakers, announcements, reports, M-Pesa payments |
 | `caretaker` | Handle maintenance for their properties, enter meter readings, carry out move-out inspections and turnover tasks, update property passports, view announcements |
 | `tenant` | Pay rent (M-Pesa), view utility charges, payment history and deposit, submit maintenance requests and notices to vacate, view announcements and their unit's passport |
 
@@ -160,9 +160,21 @@ workflows run daily at their configured times in `routes/console.php`.
   only written to the log.
 - **Utility charges** can be set up, billed and shown to tenants, but payments for them
   cannot be recorded yet. They are kept out of rent balances, arrears and reports.
-- **Moving a tenant to another unit** is not supported yet.
 
-Set `CONTACT_EMAIL` when deploying to show a contact address on the landing page.
+## Search Engines
+
+Only the landing page can appear in search results. Every other page, including login and
+registration, sends a `noindex` header but stays open to people who have the link. The
+super admin area returns "not found" to anyone who is not signed in as a super admin, so
+admins sign in at `/login` first.
+
+When deploying:
+
+- Set `APP_URL` to the public `https://` address. The canonical link, sitemap, `robots.txt`
+  and share image all use it.
+- Set `CONTACT_EMAIL` to show a contact address on the landing page.
+- Optionally set `GOOGLE_SITE_VERIFICATION` to the code from Google Search Console, then
+  submit `/sitemap.xml` there.
 
 ## Useful Commands
 

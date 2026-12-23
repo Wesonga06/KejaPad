@@ -164,11 +164,11 @@ class LandlordApprovalTest extends TestCase
 
         $this->actingAs($landlord)
             ->get(route('super_admin.landlord-applications.index'))
-            ->assertForbidden();
+            ->assertNotFound();
 
         $this->actingAs($landlord)
             ->post(route('super_admin.landlord-applications.approve', $application))
-            ->assertForbidden();
+            ->assertNotFound();
 
         $this->assertSame(User::STATUS_PENDING, $application->fresh()->status);
     }

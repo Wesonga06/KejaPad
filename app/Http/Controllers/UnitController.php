@@ -121,7 +121,7 @@ class UnitController extends Controller
         abort_if($unit->property_id !== $property->id, 404);
         $this->authorize('delete', $unit);
 
-        if ($unit->tenants()->exists()) {
+        if ($unit->occupants()->exists() || $unit->rentRecords()->exists()) {
             return back()->with('error', "Unit {$unit->unit_number} has tenant and payment records, so it cannot be deleted.");
         }
 

@@ -28,7 +28,7 @@ class RentGenerationService
         $dueDay = min(28, max(1, $dueDay ?? (int) config('rent.due_day', 3)));
         $dueDate = sprintf('%04d-%02d-%02d', $year, $month, $dueDay);
 
-        $query = Tenant::where('is_active', true)->with('unit.utilities');
+        $query = Tenant::where('is_active', true)->with(['unit.utilities', 'transfers.fromUnit']);
 
         if (! empty($propertyIds)) {
             $query->whereIn('property_id', $propertyIds);
@@ -54,12 +54,14 @@ class RentGenerationService
                 if ($exists) {
                     $skipped++;
                 } else {
+                    [$unit, $amount] = $this->rentFor($tenant, $month, $year);
+
                     try {
                         RentRecord::create([
                             'tenant_id' => $tenant->id,
-                            'property_id' => $tenant->property_id,
-                            'unit_id' => $tenant->unit_id,
-                            'amount_due' => $tenant->unit->rent_amount,
+                            'property_id' => $unit->property_id,
+                            'unit_id' => $unit->id,
+                            'amount_due' => $amount,
                             'amount_paid' => 0,
                             'due_date' => $dueDate,
                             'status' => 'pending',
@@ -101,6 +103,8 @@ class RentGenerationService
         $dueDay = min(28, max(1, $dueDay ?? (int) config('rent.due_day', 3)));
         $dueDate = sprintf('%04d-%02d-%02d', $year, $month, $dueDay);
 
+        [$unit, $amount] = $this->rentFor($tenant, $month, $year);
+
         $record = RentRecord::firstOrCreate(
             [
                 'tenant_id' => $tenant->id,
@@ -108,9 +112,9 @@ class RentGenerationService
                 'year' => $year,
             ],
             [
-                'property_id' => $tenant->property_id,
-                'unit_id' => $tenant->unit_id,
-                'amount_due' => $tenant->unit->rent_amount,
+                'property_id' => $unit->property_id,
+                'unit_id' => $unit->id,
+                'amount_due' => $amount,
                 'amount_paid' => 0,
                 'due_date' => $dueDate,
                 'status' => 'pending',
@@ -124,5 +128,14 @@ class RentGenerationService
         }
 
         return $record;
+    }
+
+    private function rentFor(Tenant $tenant, int $month, int $year): array
+    {
+        $transfer = $tenant->transferOutDuringOrAfter($month, $year);
+
+        return $transfer
+            ? [$transfer->fromUnit, $transfer->old_rent]
+            : [$tenant->unit, $tenant->unit->rent_amount];
     }
 }

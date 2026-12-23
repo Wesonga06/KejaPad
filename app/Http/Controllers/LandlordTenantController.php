@@ -236,7 +236,7 @@ class LandlordTenantController extends Controller
     {
         $this->authorize('view', $tenant);
 
-        $tenant->load(['property', 'unit', 'user', 'invitedUser']);
+        $tenant->load(['property', 'unit', 'user', 'invitedUser', 'transfers.fromUnit', 'transfers.toUnit']);
 
         $summary = $status->summary($tenant);
         $breakdown = $status->breakdown($tenant);

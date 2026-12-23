@@ -86,7 +86,7 @@ class SuperAdminSystemSettingsTest extends TestCase
     {
         $landlord = User::factory()->landlord()->create();
 
-        $this->actingAs($landlord)->get(route('super_admin.settings.index'))->assertForbidden();
-        $this->actingAs($landlord)->post(route('super_admin.settings.update'), $this->payload())->assertForbidden();
+        $this->actingAs($landlord)->get(route('super_admin.settings.index'))->assertNotFound();
+        $this->actingAs($landlord)->post(route('super_admin.settings.update'), $this->payload())->assertNotFound();
     }
 }

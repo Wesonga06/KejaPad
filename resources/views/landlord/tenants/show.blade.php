@@ -30,6 +30,9 @@
         </div>
         <div class="kp-page-actions">
             <a href="{{ route('landlord.tenants.edit', $tenant) }}" class="btn btn-outline-secondary">Edit details</a>
+            @if($tenant->is_active)
+                <a href="{{ route('landlord.tenants.move.create', $tenant) }}" class="btn btn-outline-secondary">Move to another unit</a>
+            @endif
             <a href="#payments" class="btn btn-primary btn-arrow">Record payment <x-arrow /></a>
         </div>
     </div>
@@ -183,6 +186,9 @@
                             <x-detail label="Phone"><a href="tel:{{ $tenant->phone }}">{{ $tenant->phone }}</a></x-detail>
                             <x-detail label="Email">{{ $tenant->email ?? '—' }}</x-detail>
                             <x-detail label="National ID">{{ $tenant->national_id ?? '—' }}</x-detail>
+                            @foreach($tenant->transfers as $transfer)
+                                <x-detail label="Moved {{ $transfer->moved_on->format('d M Y') }}">Unit {{ $transfer->fromUnit->unit_number }} to {{ $transfer->toUnit->unit_number }}</x-detail>
+                            @endforeach
                             <x-detail label="Move-in date">{{ $tenant->move_in_date?->format('d M Y') ?? '—' }}</x-detail>
                         </dl>
                     </div>

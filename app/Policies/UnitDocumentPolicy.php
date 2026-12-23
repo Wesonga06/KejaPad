@@ -41,7 +41,7 @@ class UnitDocumentPolicy
 
         return $user->isTenant()
             && $document->isTenantVisible()
-            && $unit->tenants()->where('user_id', $user->id)->get()
+            && $unit->occupants()->where('user_id', $user->id)->get()
                 ->contains(fn (Tenant $tenant) => $tenant->canSeeDocument($document));
     }
 

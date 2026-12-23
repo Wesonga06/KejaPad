@@ -115,7 +115,7 @@ class SuperAdminUserManagementTest extends TestCase
     {
         $landlord = User::factory()->landlord()->create();
 
-        $this->actingAs($landlord)->get(route('super_admin.users.index'))->assertForbidden();
-        $this->actingAs($landlord)->get(route('super_admin.users.create'))->assertForbidden();
+        $this->actingAs($landlord)->get(route('super_admin.users.index'))->assertNotFound();
+        $this->actingAs($landlord)->get(route('super_admin.users.create'))->assertNotFound();
     }
 }

@@ -23,7 +23,7 @@ class UtilityBillingService
         $utilities = $property->utilities()
             ->where('is_active', true)
             ->when($meteredOnly, fn ($query) => $query->where('billing_type', Utility::TYPE_METERED))
-            ->with('units.tenant')
+            ->with('units.tenant.transfers')
             ->orderBy('name')
             ->get();
 
@@ -51,7 +51,14 @@ class UtilityBillingService
                     continue;
                 }
 
-                $charge = $charges->first(fn ($c) => $c->utility_id === $utility->id && $c->tenant_id === $tenant->id);
+                $transfer = $tenant->transferOutDuringOrAfter($month, $year);
+
+                if ($transfer && (! $utility->isMetered() || $transfer->moved_on->gt($periodEnd))) {
+                    continue;
+                }
+
+                $charge = $charges->first(fn ($c) => $c->utility_id === $utility->id && $c->tenant_id === $tenant->id
+                    && (! $utility->isMetered() || $c->unit_id === $unit->id));
                 $last = $history->get($utility->id.'-'.$unit->id);
 
                 if ($charge) {
@@ -63,7 +70,7 @@ class UtilityBillingService
                     'unit' => $unit,
                     'tenant' => $tenant,
                     'charge' => $charge,
-                    'previous' => $last && $last->tenant_id === $tenant->id ? $last->current_reading : null,
+                    'previous' => $this->carriedReading($tenant, $unit, $utility, $last),
                     'last_known' => $last?->current_reading,
                     'preselected' => $utility->created_at->lte($periodEnd),
                 ]);
@@ -87,7 +94,7 @@ class UtilityBillingService
 
     public function billFixedForTenant(Tenant $tenant, int $month, int $year): int
     {
-        if (! $tenant->unit || $tenant->move_in_date?->gt($this->periodEnd($month, $year))) {
+        if (! $tenant->unit || $tenant->move_in_date?->gt($this->periodEnd($month, $year)) || $tenant->transferOutDuringOrAfter($month, $year)) {
             return 0;
         }
 
@@ -136,6 +143,89 @@ class UtilityBillingService
 
             return $billed;
         });
+    }
+
+    public function meteredUtilities(Unit $unit)
+    {
+        return $unit->utilities()
+            ->where('is_active', true)
+            ->where('billing_type', Utility::TYPE_METERED)
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function meters(Tenant $tenant, Unit $unit, ?int $month = null, ?int $year = null): Collection
+    {
+        $month ??= now()->month;
+        $year ??= now()->year;
+
+        return $this->meteredUtilities($unit)->map(function ($utility) use ($tenant, $unit, $month, $year) {
+            $readings = UtilityCharge::where('utility_id', $utility->id)
+                ->where('unit_id', $unit->id)
+                ->whereNotNull('current_reading');
+            $charge = (clone $readings)->where('tenant_id', $tenant->id)->forPeriod($month, $year)->first();
+            $last = (clone $readings)->beforePeriod($month, $year)
+                ->orderByDesc('year')->orderByDesc('month')->orderByDesc('id')->first();
+            $latest = $readings->orderByDesc('year')->orderByDesc('month')->orderByDesc('id')->first();
+
+            return (object) [
+                'utility' => $utility,
+                'unit' => $unit,
+                'tenant' => $tenant,
+                'charge' => $charge,
+                'previous' => $charge?->current_reading ?? $this->carriedReading($tenant, $unit, $utility, $last),
+                'last_known' => $latest?->current_reading,
+            ];
+        });
+    }
+
+    public function closeMeters(Tenant $tenant, Unit $unit, int $month, int $year, array $readings, User $actor): void
+    {
+        foreach ($this->meters($tenant, $unit, $month, $year) as $meter) {
+            $reading = $readings[$meter->utility->id] ?? [];
+            $field = 'final_readings.'.$meter->utility->id;
+            $current = $reading['current'] ?? null;
+
+            if ($current === null) {
+                if ($meter->previous !== null || ($reading['previous'] ?? null) !== null) {
+                    $this->fail("{$field}.current", 'Enter the final '.$meter->utility->name.' reading.');
+                }
+
+                continue;
+            }
+
+            if (! $meter->charge) {
+                $this->recordReading($meter, $month, $year, $reading, $actor, $field);
+
+                continue;
+            }
+
+            if ((float) $current < (float) $meter->charge->current_reading) {
+                $this->fail("{$field}.current", 'The final reading cannot be lower than the last one ('.UtilityCharge::formatReading($meter->charge->current_reading).').');
+            }
+
+            if ($this->hasLaterReading($meter->charge)) {
+                $this->fail("{$field}.current", 'A later month already has a reading for this unit.');
+            }
+
+            $meter->charge->update([
+                'current_reading' => $current,
+                'amount' => round(((float) $current - (float) $meter->charge->previous_reading) * (float) $meter->charge->rate, 2),
+                'recorded_by' => $actor->id,
+            ]);
+        }
+    }
+
+    private function carriedReading(Tenant $tenant, Unit $unit, Utility $utility, ?UtilityCharge $last): mixed
+    {
+        $own = $last && $last->tenant_id === $tenant->id ? $last : null;
+        $arrival = $tenant->transfers->where('to_unit_id', $unit->id)->last();
+
+        if ($arrival && (! $own || $own->created_at->lt($arrival->created_at))) {
+            return $arrival->starting_readings[$utility->id] ?? null;
+        }
+
+        return $own?->current_reading;
     }
 
     public function hasLaterReading(UtilityCharge $charge): bool

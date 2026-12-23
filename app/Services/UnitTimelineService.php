@@ -119,7 +119,7 @@ class UnitTimelineService
 
     protected function tenancyEvents(Unit $unit, ?User $viewer): Collection
     {
-        $query = $unit->tenants();
+        $query = $unit->occupants()->with(['transfers.fromUnit', 'transfers.toUnit']);
 
         if ($this->restrictForTenant($viewer)) {
             $query->where('user_id', $viewer->id);
@@ -128,39 +128,47 @@ class UnitTimelineService
         return $query
             ->orderBy('move_in_date')
             ->get()
-            ->flatMap(function ($tenant) {
-                $events = [];
+            ->flatMap(fn ($tenant) => $tenant->stays()
+                ->where('unit_id', $unit->id)
+                ->flatMap(function ($stay) use ($tenant) {
+                    $events = [];
 
-                if ($tenant->move_in_date) {
-                    $events[] = [
-                        'category' => self::CATEGORY_TENANCY,
-                        'type' => 'tenancy_move_in',
-                        'title' => 'Tenant moved in',
-                        'description' => $tenant->full_name.' began a tenancy.',
-                        'status' => $tenant->is_active ? 'Active' : 'Ended',
-                        'actor' => null,
-                        'date' => Carbon::parse($tenant->move_in_date)->startOfDay(),
-                        'icon' => 'bi-box-arrow-in-right',
-                        'url' => null,
-                    ];
-                }
+                    if ($stay->from) {
+                        $events[] = [
+                            'category' => self::CATEGORY_TENANCY,
+                            'type' => 'tenancy_move_in',
+                            'title' => 'Tenant moved in',
+                            'description' => $stay->arrived_by
+                                ? $tenant->full_name.' moved here from unit '.$stay->arrived_by->fromUnit->unit_number.'.'
+                                : $tenant->full_name.' began a tenancy.',
+                            'status' => $stay->to || ! $tenant->is_active ? 'Ended' : 'Active',
+                            'actor' => null,
+                            'date' => Carbon::parse($stay->from)->startOfDay(),
+                            'icon' => 'bi-box-arrow-in-right',
+                            'url' => null,
+                        ];
+                    }
 
-                if ($tenant->move_out_date) {
-                    $events[] = [
-                        'category' => self::CATEGORY_TENANCY,
-                        'type' => 'tenancy_move_out',
-                        'title' => 'Tenant moved out',
-                        'description' => $tenant->full_name.' vacated the unit.',
-                        'status' => 'Ended',
-                        'actor' => null,
-                        'date' => Carbon::parse($tenant->move_out_date)->startOfDay(),
-                        'icon' => 'bi-box-arrow-right',
-                        'url' => null,
-                    ];
-                }
+                    $left = $stay->left_by ? $stay->to : $tenant->move_out_date;
 
-                return $events;
-            });
+                    if ($left) {
+                        $events[] = [
+                            'category' => self::CATEGORY_TENANCY,
+                            'type' => 'tenancy_move_out',
+                            'title' => 'Tenant moved out',
+                            'description' => $stay->left_by
+                                ? $tenant->full_name.' moved to unit '.$stay->left_by->toUnit->unit_number.'.'
+                                : $tenant->full_name.' vacated the unit.',
+                            'status' => 'Ended',
+                            'actor' => null,
+                            'date' => Carbon::parse($left)->startOfDay(),
+                            'icon' => 'bi-box-arrow-right',
+                            'url' => null,
+                        ];
+                    }
+
+                    return $events;
+                }));
     }
 
     protected function inspectionEvents(Unit $unit, ?User $viewer): Collection

@@ -40,6 +40,17 @@ class Unit extends Model
         return $this->belongsToMany(Utility::class)->withTimestamps();
     }
 
+    public function rentRecords()
+    {
+        return $this->hasMany(RentRecord::class);
+    }
+
+    public function occupants()
+    {
+        return Tenant::where(fn ($query) => $query->where('unit_id', $this->id)
+            ->orWhereHas('transfers', fn ($transfers) => $transfers->where('from_unit_id', $this->id)));
+    }
+
     // ============ Property Passport ============
 
     // Move-in and routine condition inspections recorded against this unit.

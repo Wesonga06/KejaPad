@@ -2,7 +2,7 @@
     $features = [
         ['buildings', 'Properties and units', 'Track every block, unit, rent amount and vacancy. Add utility charges only to the units that need them.', 'wide'],
         ['phone', 'M-Pesa rent', 'Tenants pay by STK Push. The rent record updates when M-Pesa confirms.', 'lime'],
-        ['people', 'Tenants', 'Profiles, emergency contacts and full payment history. Invite tenants who already have an account.', ''],
+        ['people', 'Tenants', 'Profiles, emergency contacts and full payment history. Move a tenant between units without losing their records.', ''],
         ['tools', 'Repairs', 'Tenants report. Caretakers fix and add photos. Each unit keeps its condition history.', ''],
         ['megaphone', 'Announcements', 'Post water, power and security notices to the right people.', ''],
         ['box-arrow-right', 'Move-outs and deposits', 'Notice, inspection, deposit settlement, then the unit is made ready again.', ''],
@@ -13,10 +13,9 @@
         ['Landlords', 'Run properties, tenants, rent and reports from one dashboard.'],
         ['Tenants', 'Check your balance, pay by M-Pesa and report repairs.'],
         ['Caretakers', 'See assigned jobs, update progress and keep a work history.'],
-        ['Administrators', 'Approve landlords, manage users and set up payments and SMS.'],
     ];
     $steps = [
-        ['Create your account', 'Register as a landlord. An administrator reviews and approves your account.', 'person-plus'],
+        ['Create your account', 'Register as a landlord. We review and approve your account.', 'person-plus'],
         ['Add your properties', 'Create each property, then its units and their rent.', 'buildings'],
         ['Bring in tenants', 'Assign tenants to units, then create their login or invite their existing account.', 'people'],
         ['Collect rent', 'Rent is billed on the 1st of each month. Tenants pay by M-Pesa.', 'phone'],
@@ -24,12 +23,11 @@
     $ticker = ['Rent collection', 'M-Pesa STK Push', 'Arrears', 'Deposits', 'Move-outs', 'Repairs', 'Inspections', 'Turnovers', 'Notices', 'Reports'];
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-KE">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KejaPad — Property Management System</title>
-    <meta name="description" content="Manage properties, tenants, M-Pesa rent and repairs in one place.">
+    @include('partials.seo')
     @include('partials.theme-head')
     <link href="{{ asset('css/kejapad-landing.css') }}?v={{ @filemtime(public_path('css/kejapad-landing.css')) }}" rel="stylesheet">
 </head>
