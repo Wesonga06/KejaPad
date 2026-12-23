@@ -30,6 +30,9 @@
         </div>
         <div class="kp-page-actions">
             <a href="{{ route('landlord.tenants.edit', $tenant) }}" class="btn btn-outline-secondary">Edit details</a>
+            @if($tenant->is_active)
+                <a href="{{ route('landlord.tenants.move.create', $tenant) }}" class="btn btn-outline-secondary">Move to another unit</a>
+            @endif
             <a href="#payments" class="btn btn-primary btn-arrow">Record payment <x-arrow /></a>
         </div>
     </div>
@@ -128,6 +131,38 @@
                     </div>
                 </div>
             </div>
+            @if($tenant->is_active || $tenant->user)
+            <div class="kp-card mb-3" id="login">
+                <h2 class="kp-card-title">Tenant login</h2>
+                @if($tenant->user)
+                    <p class="mb-0">Linked to <strong>{{ $tenant->user->name }}</strong> ({{ $tenant->user->email }}).</p>
+                @elseif($tenant->invitedUser)
+                    <p>Waiting for <strong>{{ $tenant->invitedUser->email }}</strong> to accept your invitation.</p>
+                    <form method="POST" action="{{ route('landlord.tenants.invitation.destroy', $tenant) }}">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel invitation</button>
+                    </form>
+                @else
+                    <p class="text-muted">
+                        @if($tenant->invitation_declined_at)
+                            Your last invitation was declined on {{ $tenant->invitation_declined_at->format('d M Y') }}.
+                        @endif
+                        No account is linked. If the tenant has registered on KejaPad, invite them by email.
+                    </p>
+                    <form method="POST" action="{{ route('landlord.tenants.invitation.store', $tenant) }}" class="row g-2 align-items-start">
+                        @csrf
+                        <div class="col-12 col-md-6">
+                            <label class="visually-hidden" for="invite_email">Tenant's account email</label>
+                            <input type="email" name="email" id="invite_email" required placeholder="tenant@email.com"
+                                   class="form-control @error('email', 'invitation') is-invalid @enderror"
+                                   value="{{ $errors->invitation->any() ? old('email') : $tenant->email }}">
+                            @error('email', 'invitation') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-auto"><button type="submit" class="btn btn-primary">Send invitation</button></div>
+                    </form>
+                @endif
+            </div>
+            @endif
             <div class="row g-3">
                 <div class="col-12 col-xl-4">
                     <div class="kp-card h-100">
@@ -151,6 +186,9 @@
                             <x-detail label="Phone"><a href="tel:{{ $tenant->phone }}">{{ $tenant->phone }}</a></x-detail>
                             <x-detail label="Email">{{ $tenant->email ?? '—' }}</x-detail>
                             <x-detail label="National ID">{{ $tenant->national_id ?? '—' }}</x-detail>
+                            @foreach($tenant->transfers as $transfer)
+                                <x-detail label="Moved {{ $transfer->moved_on->format('d M Y') }}">Unit {{ $transfer->fromUnit->unit_number }} to {{ $transfer->toUnit->unit_number }}</x-detail>
+                            @endforeach
                             <x-detail label="Move-in date">{{ $tenant->move_in_date?->format('d M Y') ?? '—' }}</x-detail>
                         </dl>
                     </div>
@@ -224,6 +262,13 @@
                     </div>
                 @endif
             </div>
+            @if($utilityCharges->isNotEmpty())
+                <div class="kp-card mt-3">
+                    <h2 class="kp-card-title mb-1">Utility charges</h2>
+                    <p class="text-muted small mb-3">Not included in the rent totals above.</p>
+                    @include('partials.utility-charges', ['charges' => $utilityCharges])
+                </div>
+            @endif
         </div>
 
         <div class="tab-pane fade {{ $activeTab === 'payments' ? 'show active' : '' }}" id="payments" role="tabpanel" aria-labelledby="tab-payments" tabindex="0">

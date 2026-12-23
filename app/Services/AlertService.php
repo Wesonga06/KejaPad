@@ -12,6 +12,7 @@ use App\Models\Tenant;
 use App\Models\Turnover;
 use App\Models\Unit;
 use App\Models\UnitInspection;
+use App\Models\UnitTransfer;
 use App\Models\User;
 use App\Notifications\PropertyAlertNotification;
 use Carbon\Carbon;
@@ -769,9 +770,12 @@ class AlertService
             ->whereNotNull('actual_move_out_date')
             ->max('actual_move_out_date');
 
+        $transferOut = UnitTransfer::where('from_unit_id', $unit->id)->max('moved_on');
+
         $candidates = array_filter([
             $tenantOut ? Carbon::parse($tenantOut) : null,
             $requestOut ? Carbon::parse($requestOut) : null,
+            $transferOut ? Carbon::parse($transferOut) : null,
         ]);
 
         if ($candidates === []) {

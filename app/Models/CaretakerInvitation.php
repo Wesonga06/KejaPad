@@ -47,7 +47,7 @@ class CaretakerInvitation extends Model
     // Property the invited caretaker will manage.
     public function property()
     {
-        return $this->belongsTo(Property::class);
+        return $this->belongsTo(Property::class)->withTrashed();
     }
 
     public function redeemedBy()

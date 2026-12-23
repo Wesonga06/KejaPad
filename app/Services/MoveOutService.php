@@ -338,7 +338,8 @@ class MoveOutService
 
         $tenant?->update([
             'is_active' => false,
-            'move_out_date' => $request->actual_move_out_date?->toDateString() ?? now()->toDateString(),
+            'invited_user_id' => null,
+            'move_out_date' => ($request->actual_move_out_date?->isPast() ? $request->actual_move_out_date : now())->toDateString(),
         ]);
 
         $anotherActiveTenant = $unit && Tenant::where('unit_id', $unit->id)
@@ -356,10 +357,6 @@ class MoveOutService
                 ['status' => 'vacant'],
                 $unit
             );
-        }
-
-        if ($tenant?->user_id && ! Tenant::where('user_id', $tenant->user_id)->where('is_active', true)->exists()) {
-            User::query()->whereKey($tenant->user_id)->lockForUpdate()->first()?->update(['is_active' => false]);
         }
     }
 }

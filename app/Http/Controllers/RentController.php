@@ -97,10 +97,12 @@ class RentController extends Controller
             ])->withInput();
         }
 
+        $unit = $tenant->unitForPeriod((int) $request->month, (int) $request->year);
+
         RentRecord::create([
             'tenant_id' => $request->tenant_id,
-            'property_id' => $tenant->property_id,
-            'unit_id' => $tenant->unit_id,
+            'property_id' => $unit->property_id,
+            'unit_id' => $unit->id,
             'amount_due' => $request->amount_due,
             'amount_paid' => 0,
             'due_date' => $request->due_date,

@@ -6,6 +6,7 @@ use App\Http\Controllers\CaretakerController;
 use App\Http\Controllers\CaretakerHistoryController;
 use App\Http\Controllers\CaretakerInspectionController;
 use App\Http\Controllers\CaretakerMaintenanceController;
+use App\Http\Controllers\CaretakerMeterReadingController;
 use App\Http\Controllers\CaretakerPassportController;
 use App\Http\Controllers\CaretakerTurnoverController;
 use App\Http\Controllers\LandingController;
@@ -45,16 +46,22 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\TenantAnnouncementController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantDepositController;
+use App\Http\Controllers\TenantInvitationController;
 use App\Http\Controllers\TenantMaintenanceController;
 use App\Http\Controllers\TenantMoveOutController;
 use App\Http\Controllers\TenantPassportController;
 use App\Http\Controllers\TenantSettlementController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UnitTransferController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UtilityChargeController;
+use App\Http\Controllers\UtilityController;
 use Illuminate\Support\Facades\Route;
 
 // Landing Page
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/robots.txt', [LandingController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->name('sitemap');
 Route::get('/qrcode', [LandingController::class, 'qrcode'])->name('qrcode');
 
 // Redirect after login based on role
@@ -73,7 +80,7 @@ Route::middleware('auth')->get('/dashboard', function () {
 $verified = config('app.email_verification') ? ['verified'] : [];
 
 // Super Admin Routes
-Route::middleware(array_merge(['auth', 'role:super_admin'], $verified))->prefix('super-admin')->name('super_admin.')->group(function () {
+Route::middleware(array_merge(['admin.hidden', 'auth', 'role:super_admin'], $verified))->prefix('super-admin')->name('super_admin.')->group(function () {
     Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])->name('dashboard');
 
     // User Management
@@ -161,6 +168,7 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])->name('properties.edit');
     Route::put('/properties/{property}', [PropertyController::class, 'update'])->name('properties.update');
     Route::delete('/properties/{property}', [PropertyController::class, 'destroy'])->name('properties.destroy');
+    Route::patch('/properties/{property}/restore', [PropertyController::class, 'restore'])->withTrashed()->name('properties.restore');
 
     // Unit Management
     Route::get('/properties/{property}/units', [UnitController::class, 'index'])->name('units.index');
@@ -188,6 +196,10 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::get('/tenants/{tenant}', [LandlordTenantController::class, 'show'])->name('tenants.show');
     Route::get('/tenants/{tenant}/edit', [LandlordTenantController::class, 'edit'])->name('tenants.edit');
     Route::put('/tenants/{tenant}', [LandlordTenantController::class, 'update'])->name('tenants.update');
+    Route::post('/tenants/{tenant}/invitation', [TenantInvitationController::class, 'store'])->name('tenants.invitation.store');
+    Route::delete('/tenants/{tenant}/invitation', [TenantInvitationController::class, 'destroy'])->name('tenants.invitation.destroy');
+    Route::get('/tenants/{tenant}/move', [UnitTransferController::class, 'create'])->name('tenants.move.create');
+    Route::post('/tenants/{tenant}/move', [UnitTransferController::class, 'store'])->name('tenants.move.store');
     Route::patch('/tenants/{tenant}/deactivate', [LandlordTenantController::class, 'deactivate'])->name('tenants.deactivate');
     Route::get('/properties/{property}/get-units', [LandlordTenantController::class, 'getUnits'])->name('properties.get-units');
 
@@ -273,6 +285,16 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::patch('/rent/{rent}/overdue', [RentController::class, 'markOverdue'])->name('rent.overdue');
     Route::post('/rent/generate-bulk', [RentController::class, 'generateBulk'])->name('rent.generate-bulk');
 
+    // Utilities
+    Route::get('/properties/{property}/utilities', [UtilityController::class, 'index'])->name('properties.utilities.index');
+    Route::post('/properties/{property}/utilities', [UtilityController::class, 'store'])->name('properties.utilities.store');
+    Route::get('/utilities', [UtilityChargeController::class, 'index'])->name('utilities.index');
+    Route::get('/utilities/{utility}/edit', [UtilityController::class, 'edit'])->name('utilities.edit');
+    Route::put('/utilities/{utility}', [UtilityController::class, 'update'])->name('utilities.update');
+    Route::delete('/utilities/{utility}', [UtilityController::class, 'destroy'])->name('utilities.destroy');
+    Route::post('/properties/{property}/utility-charges', [UtilityChargeController::class, 'store'])->name('utility-charges.store');
+    Route::delete('/utility-charges/{charge}', [UtilityChargeController::class, 'destroy'])->name('utility-charges.destroy');
+
     // Maintenance
     Route::get('/maintenance', [LandlordMaintenanceController::class, 'index'])->name('maintenance.index');
     Route::get('/maintenance/{maintenance}', [LandlordMaintenanceController::class, 'show'])->name('maintenance.show');
@@ -312,6 +334,10 @@ Route::middleware(array_merge(['auth', 'role:caretaker'], $verified))->prefix('c
     Route::post('/maintenance/{maintenance}/evidence', [CaretakerMaintenanceController::class, 'addEvidence'])->name('maintenance.evidence.store');
     Route::post('/maintenance/{maintenance}/correction', [CaretakerMaintenanceController::class, 'requestCorrection'])->name('maintenance.correction');
 
+    // Meter readings
+    Route::get('/meter-readings', [CaretakerMeterReadingController::class, 'index'])->name('meter-readings.index');
+    Route::post('/properties/{property}/meter-readings', [CaretakerMeterReadingController::class, 'store'])->name('meter-readings.store');
+
     // Own work history and metrics
     Route::get('/history', [CaretakerHistoryController::class, 'index'])->name('history.index');
 
@@ -337,42 +363,47 @@ Route::middleware(array_merge(['auth', 'role:caretaker'], $verified))->prefix('c
 // Tenant Routes
 Route::middleware(array_merge(['auth', 'role:tenant'], $verified))->prefix('tenant')->name('tenant.')->group(function () {
     Route::get('/dashboard', [TenantController::class, 'dashboard'])->name('dashboard');
-    Route::get('/payments', [TenantController::class, 'paymentHistory'])->name('payments');
     Route::get('/profile', [TenantController::class, 'profile'])->name('profile');
     Route::put('/profile', [TenantController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/invitations/{tenant}/accept', [TenantInvitationController::class, 'accept'])->name('invitations.accept');
+    Route::post('/invitations/{tenant}/decline', [TenantInvitationController::class, 'decline'])->name('invitations.decline');
 
-    // Announcements
-    Route::get('/announcements', [TenantAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::middleware('tenant.linked')->group(function () {
+        Route::get('/payments', [TenantController::class, 'paymentHistory'])->name('payments');
 
-    // Maintenance
-    Route::get('/maintenance', [TenantMaintenanceController::class, 'index'])->name('maintenance.index');
-    Route::get('/maintenance/create', [TenantMaintenanceController::class, 'create'])->name('maintenance.create');
-    Route::post('/maintenance', [TenantMaintenanceController::class, 'store'])->name('maintenance.store');
-    Route::get('/maintenance/{maintenance}', [TenantMaintenanceController::class, 'show'])->name('maintenance.show');
+        // Announcements
+        Route::get('/announcements', [TenantAnnouncementController::class, 'index'])->middleware('tenant.active')->name('announcements.index');
 
-    // M-Pesa Payments
-    Route::get('/pay/{rent}', [MpesaController::class, 'payPage'])->name('pay');
-    Route::post('/pay/{rent}/initiate', [MpesaController::class, 'initiate'])->name('pay.initiate');
-    Route::get('/pay/{rent}/pending', [MpesaController::class, 'pending'])->name('payment.pending');
-    Route::get('/payment/{payment}/status', [MpesaController::class, 'checkStatus'])->name('payment.status');
+        // Maintenance
+        Route::get('/maintenance', [TenantMaintenanceController::class, 'index'])->name('maintenance.index');
+        Route::get('/maintenance/create', [TenantMaintenanceController::class, 'create'])->middleware('tenant.active')->name('maintenance.create');
+        Route::post('/maintenance', [TenantMaintenanceController::class, 'store'])->middleware('tenant.active')->name('maintenance.store');
+        Route::get('/maintenance/{maintenance}', [TenantMaintenanceController::class, 'show'])->name('maintenance.show');
 
-    // Notice to Vacate
-    Route::get('/move-out', [TenantMoveOutController::class, 'index'])->name('move-out.index');
-    Route::get('/move-out/create', [TenantMoveOutController::class, 'create'])->name('move-out.create');
-    Route::post('/move-out', [TenantMoveOutController::class, 'store'])->name('move-out.store');
-    Route::get('/move-out/{moveOut}', [TenantMoveOutController::class, 'show'])->name('move-out.show');
-    Route::patch('/move-out/{moveOut}/cancel', [TenantMoveOutController::class, 'cancel'])->name('move-out.cancel');
+        // M-Pesa Payments
+        Route::get('/pay/{rent}', [MpesaController::class, 'payPage'])->name('pay');
+        Route::post('/pay/{rent}/initiate', [MpesaController::class, 'initiate'])->name('pay.initiate');
+        Route::get('/pay/{rent}/pending', [MpesaController::class, 'pending'])->name('payment.pending');
+        Route::get('/payment/{payment}/status', [MpesaController::class, 'checkStatus'])->name('payment.status');
 
-    // Deposit settlement review
-    Route::get('/settlement/{settlement}', [TenantSettlementController::class, 'show'])->name('settlement.show');
-    Route::post('/settlement/{settlement}/respond', [TenantSettlementController::class, 'respond'])->name('settlement.respond');
+        // Notice to Vacate
+        Route::get('/move-out', [TenantMoveOutController::class, 'index'])->name('move-out.index');
+        Route::get('/move-out/create', [TenantMoveOutController::class, 'create'])->middleware('tenant.active')->name('move-out.create');
+        Route::post('/move-out', [TenantMoveOutController::class, 'store'])->middleware('tenant.active')->name('move-out.store');
+        Route::get('/move-out/{moveOut}', [TenantMoveOutController::class, 'show'])->name('move-out.show');
+        Route::patch('/move-out/{moveOut}/cancel', [TenantMoveOutController::class, 'cancel'])->name('move-out.cancel');
 
-    // Security deposit
-    Route::get('/deposit', [TenantDepositController::class, 'show'])->name('deposit.show');
+        // Deposit settlement review
+        Route::get('/settlement/{settlement}', [TenantSettlementController::class, 'show'])->name('settlement.show');
+        Route::post('/settlement/{settlement}/respond', [TenantSettlementController::class, 'respond'])->name('settlement.respond');
 
-    // Property Passport (own unit, tenancy-related information only)
-    Route::get('/passport', [TenantPassportController::class, 'show'])->name('passport.show');
-    Route::post('/passport/inspections/{inspection}/acknowledge', [TenantPassportController::class, 'acknowledge'])->name('passport.inspections.acknowledge');
+        // Security deposit
+        Route::get('/deposit', [TenantDepositController::class, 'show'])->name('deposit.show');
+
+        // Property Passport (own unit, tenancy-related information only)
+        Route::get('/passport', [TenantPassportController::class, 'show'])->name('passport.show');
+        Route::post('/passport/inspections/{inspection}/acknowledge', [TenantPassportController::class, 'acknowledge'])->name('passport.inspections.acknowledge');
+    });
 });
 
 // Profile

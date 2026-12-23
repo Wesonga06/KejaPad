@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 class Tenant extends Model
 {
@@ -11,6 +13,8 @@ class Tenant extends Model
 
     protected $fillable = [
         'user_id',
+        'invited_user_id',
+        'invitation_declined_at',
         'property_id',
         'unit_id',
         'full_name',
@@ -29,6 +33,7 @@ class Tenant extends Model
         'move_in_date' => 'date',
         'move_out_date' => 'date',
         'lease_end_date' => 'date',
+        'invitation_declined_at' => 'datetime',
         'is_active' => 'boolean',
     ];
 
@@ -38,10 +43,72 @@ class Tenant extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function invitedUser()
+    {
+        return $this->belongsTo(User::class, 'invited_user_id');
+    }
+
     // Tenant belongs to a property
     public function property()
     {
-        return $this->belongsTo(Property::class);
+        return $this->belongsTo(Property::class)->withTrashed();
+    }
+
+    public function canSeeDocument(UnitDocument $document): bool
+    {
+        if (! $document->isTenantVisible()) {
+            return false;
+        }
+
+        if ($this->is_active && (int) $document->unit_id === (int) $this->unit_id) {
+            return true;
+        }
+
+        return $this->stays()->contains(fn ($stay) => $stay->unit_id === (int) $document->unit_id
+            && $stay->to !== null
+            && $document->created_at->between($stay->from->copy()->startOfDay(), $stay->to->copy()->endOfDay()));
+    }
+
+    public function transfers()
+    {
+        return $this->hasMany(UnitTransfer::class)->orderBy('moved_on')->orderBy('id');
+    }
+
+    public function stays(): Collection
+    {
+        $from = $this->move_in_date;
+        $previous = null;
+        $stays = collect();
+
+        foreach ($this->transfers as $transfer) {
+            $stays->push((object) [
+                'unit_id' => $transfer->from_unit_id,
+                'from' => $from,
+                'to' => $transfer->moved_on,
+                'arrived_by' => $previous,
+                'left_by' => $transfer,
+            ]);
+            $from = $transfer->moved_on;
+            $previous = $transfer;
+        }
+
+        return $stays->push((object) [
+            'unit_id' => (int) $this->unit_id,
+            'from' => $from,
+            'to' => $this->is_active ? null : $this->move_out_date,
+            'arrived_by' => $previous,
+            'left_by' => null,
+        ]);
+    }
+
+    public function transferOutDuringOrAfter(int $month, int $year): ?UnitTransfer
+    {
+        return $this->transfers->first(fn ($transfer) => $transfer->moved_on->gte(Carbon::create($year, $month, 1)));
+    }
+
+    public function unitForPeriod(int $month, int $year): ?Unit
+    {
+        return $this->transferOutDuringOrAfter($month, $year)?->fromUnit ?? $this->unit;
     }
 
     // Tenant belongs to a unit
@@ -54,6 +121,11 @@ class Tenant extends Model
     public function rentRecords()
     {
         return $this->hasMany(RentRecord::class);
+    }
+
+    public function utilityCharges()
+    {
+        return $this->hasMany(UtilityCharge::class);
     }
 
     // Individual payment transactions recorded against this tenant

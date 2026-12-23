@@ -30,7 +30,7 @@ class RentCollectionExport implements FromCollection, WithHeadings, WithStyles
 
     public function collection(): Collection
     {
-        $propertyIds = Property::where('user_id', $this->landlordId)->pluck('id');
+        $propertyIds = Property::withTrashed()->where('user_id', $this->landlordId)->pluck('id');
 
         $query = RentRecord::whereIn('property_id', $propertyIds)
             ->with(['tenant', 'property', 'unit']);

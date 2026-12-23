@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Property extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -34,6 +35,16 @@ class Property extends Model
     public function units()
     {
         return $this->hasMany(Unit::class);
+    }
+
+    public function utilities()
+    {
+        return $this->hasMany(Utility::class);
+    }
+
+    public function tenants()
+    {
+        return $this->hasMany(Tenant::class);
     }
 
     // Caretakers responsible for this property

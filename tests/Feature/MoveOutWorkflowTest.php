@@ -233,6 +233,23 @@ class MoveOutWorkflowTest extends TestCase
         $this->assertCount(2, $inspection->photos);
     }
 
+    public function test_landlord_can_book_the_first_inspection_from_the_notice_page(): void
+    {
+        [$owner, $user, $property, $unit, $tenant] = $this->scenario();
+        $caretaker = $this->makeCaretaker();
+        $property->caretakers()->attach($caretaker);
+        $service = app(MoveOutService::class);
+        $moveOut = $service->createRequest($tenant, [
+            'proposed_move_out_date' => now()->addMonthsNoOverflow(1)->toDateString(),
+        ], $user);
+        $service->transition($moveOut, MoveOutRequest::STATUS_APPROVED, $owner);
+
+        $this->actingAs($owner)->get(route('landlord.move-outs.show', $moveOut))
+            ->assertOk()
+            ->assertSee(route('landlord.move-outs.inspection.assign', $moveOut))
+            ->assertSee($caretaker->name);
+    }
+
     public function test_clearance_closes_tenancy_and_vacates_unit(): void
     {
         [$owner, $user, $property, $unit, $tenant] = $this->scenario();
@@ -274,7 +291,7 @@ class MoveOutWorkflowTest extends TestCase
         $this->assertFalse($tenant->fresh()->is_active);
         $this->assertTrue($remainingTenant->fresh()->is_active);
         $this->assertSame('occupied', $unit->fresh()->status);
-        $this->assertFalse($user->fresh()->is_active);
+        $this->assertTrue($user->fresh()->is_active);
         $this->assertTrue($remainingUser->fresh()->is_active);
     }
 }

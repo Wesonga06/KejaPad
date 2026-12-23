@@ -11,7 +11,7 @@ class TenantOccupancyTest extends TestCase
 {
     use CreatesMoveOutScenario, RefreshDatabase;
 
-    public function test_deactivating_the_only_active_tenant_vacates_the_unit_and_disables_their_account(): void
+    public function test_deactivating_the_only_active_tenant_vacates_the_unit_and_keeps_their_login(): void
     {
         $owner = $this->makeLandlord();
         $user = $this->makeTenantUser();
@@ -26,7 +26,7 @@ class TenantOccupancyTest extends TestCase
 
         $this->assertFalse($tenant->fresh()->is_active);
         $this->assertSame('vacant', $unit->fresh()->status);
-        $this->assertFalse($user->fresh()->is_active);
+        $this->assertTrue($user->fresh()->is_active);
     }
 
     public function test_deactivating_one_tenant_does_not_vacate_a_unit_with_another_active_tenancy(): void
@@ -47,7 +47,7 @@ class TenantOccupancyTest extends TestCase
         $this->assertFalse($outgoing->fresh()->is_active);
         $this->assertTrue($remaining->fresh()->is_active);
         $this->assertSame('occupied', $unit->fresh()->status);
-        $this->assertFalse($outgoingUser->fresh()->is_active);
+        $this->assertTrue($outgoingUser->fresh()->is_active);
         $this->assertTrue($remainingUser->fresh()->is_active);
         $this->assertSame(1, Tenant::where('unit_id', $unit->id)->where('is_active', true)->count());
     }

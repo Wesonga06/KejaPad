@@ -71,6 +71,6 @@ class SuperAdminSystemReportsTest extends TestCase
     {
         $landlord = User::factory()->landlord()->create();
 
-        $this->actingAs($landlord)->get(route('super_admin.reports.index'))->assertForbidden();
+        $this->actingAs($landlord)->get(route('super_admin.reports.index'))->assertNotFound();
     }
 }

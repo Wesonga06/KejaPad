@@ -3,13 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
-use App\Models\Tenant;
 
 class TenantAnnouncementController extends Controller
 {
     public function index()
     {
-        $tenant = Tenant::where('user_id', auth()->id())->firstOrFail();
+        $tenant = auth()->user()->tenantProfile()->firstOrFail();
 
         $announcements = Announcement::where('is_published', true)
             ->where(function ($q) use ($tenant) {

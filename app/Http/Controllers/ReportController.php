@@ -27,7 +27,7 @@ class ReportController extends Controller
     // Rent Collection Report
     public function rentCollection(Request $request)
     {
-        $propertyIds = Property::where('user_id', auth()->id())->pluck('id');
+        $propertyIds = Property::withTrashed()->where('user_id', auth()->id())->pluck('id');
 
         $query = RentRecord::whereIn('property_id', $propertyIds)
             ->with(['tenant', 'property', 'unit']);
@@ -49,7 +49,7 @@ class ReportController extends Controller
         $totalExpected = $records->sum('amount_due');
         $totalCollected = $records->sum('amount_paid');
         $totalOutstanding = $totalExpected - $totalCollected;
-        $properties = Property::where('user_id', auth()->id())->get();
+        $properties = Property::withTrashed()->where('user_id', auth()->id())->get();
 
         return view('landlord.reports.rent-collection', compact(
             'records', 'totalExpected', 'totalCollected',
@@ -60,7 +60,7 @@ class ReportController extends Controller
     // Outstanding Balances Report
     public function outstandingBalances()
     {
-        $propertyIds = Property::where('user_id', auth()->id())->pluck('id');
+        $propertyIds = Property::withTrashed()->where('user_id', auth()->id())->pluck('id');
 
         $records = RentRecord::whereIn('property_id', $propertyIds)
             ->whereIn('status', ['pending', 'partial', 'overdue'])
@@ -149,7 +149,9 @@ class ReportController extends Controller
     public function exportPdf(Request $request, $type)
     {
         $landlordId = auth()->id();
-        $propertyIds = Property::where('user_id', $landlordId)->pluck('id');
+        $propertyIds = Property::where('user_id', $landlordId)
+            ->when(in_array($type, ['rent-collection', 'outstanding'], true), fn ($query) => $query->withTrashed())
+            ->pluck('id');
 
         switch ($type) {
             case 'rent-collection':

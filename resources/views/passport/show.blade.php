@@ -49,6 +49,10 @@
         'maintenance' => 'Maintenance',
         'documents' => 'Documents',
     ];
+    $ended = $ended ?? false;
+    if ($ended) {
+        $navTabs = ['inspections' => 'Inspections', 'documents' => 'Documents'];
+    }
 @endphp
 
 <div class="kp-page-header">
@@ -57,8 +61,9 @@
         <p class="kp-page-subtitle">
             <i class="bi bi-geo-alt me-1"></i>{{ $property->location }}
             &middot; <span class="text-muted">Passport</span> <strong>{{ $unit->passportCode() }}</strong>
-            &middot;
-                <span class="kp-badge {{ $unit->statusBadgeClass() }}">{{ ucfirst($unit->status) }}</span>
+            @unless($ended)
+                &middot; <span class="kp-badge {{ $unit->statusBadgeClass() }}">{{ ucfirst($unit->status) }}</span>
+            @endunless
         </p>
     </div>
     <div class="kp-page-actions">
@@ -80,6 +85,7 @@
     </div>
 @endif
 
+@unless($ended)
 <div class="row g-3 mb-3">
     <div class="col-6 col-md-3">
         <div class="kp-card kp-kpi h-100">
@@ -108,6 +114,7 @@
         </div>
     </div>
 </div>
+@endunless
 
 <ul class="nav nav-pills kp-tabs mb-3" aria-label="Passport sections">
     @foreach($navTabs as $key => $label)
@@ -169,7 +176,7 @@
                 @else
                     <p class="text-muted mb-0">This unit is currently vacant.</p>
                     @if($overview['last_move_out'])
-                        <p class="text-muted mb-0 mt-1">Last tenancy ended {{ optional($overview['last_move_out']->move_out_date)->format('d M Y') }}.</p>
+                        <p class="text-muted mb-0 mt-1">Last tenancy ended {{ $overview['last_move_out']->format('d M Y') }}.</p>
                     @endif
                 @endif
             </div>
@@ -391,7 +398,7 @@
         <div class="kp-card mb-3">
             <div class="kp-card-header">
                 <div>
-                    <h2 class="kp-card-title">{{ $inspection->typeLabel() }}</h2>
+                    <h2 class="kp-card-title">{{ $inspection->typeLabel() }}@if($inspection->unit_id !== $unit->id), Unit {{ $inspection->unit->unit_number }}@endif</h2>
                     <span class="kp-card-subtitle">
                         {{ optional($inspection->inspection_date)->format('d M Y') }}
                         @if($inspection->tenant) &middot; {{ $inspection->tenant->full_name }} @endif
@@ -597,7 +604,7 @@
                     <tbody>
                         @foreach($documents as $document)
                             <tr>
-                                <td data-label="Title" class="fw-semibold">{{ $document->title }}</td>
+                                <td data-label="Title" class="fw-semibold">{{ $document->title }}@if($document->unit_id !== $unit->id) <span class="text-muted fw-normal">(Unit {{ $document->unit->unit_number }})</span>@endif</td>
                                 <td data-label="Type">{{ $document->typeLabel() }}</td>
                                 <td data-label="Visibility">
                                     @if($document->isTenantVisible())

@@ -11,7 +11,7 @@ class TenantMoveOutController extends Controller
 {
     protected function tenant(): Tenant
     {
-        return Tenant::where('user_id', auth()->id())
+        return auth()->user()->tenantProfile()
             ->with(['property', 'unit'])
             ->firstOrFail();
     }

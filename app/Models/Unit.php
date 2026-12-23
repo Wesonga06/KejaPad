@@ -20,7 +20,7 @@ class Unit extends Model
     // Unit belongs to a property
     public function property()
     {
-        return $this->belongsTo(Property::class);
+        return $this->belongsTo(Property::class)->withTrashed();
     }
 
     // Unit has one active tenant
@@ -33,6 +33,22 @@ class Unit extends Model
     public function tenants()
     {
         return $this->hasMany(Tenant::class);
+    }
+
+    public function utilities()
+    {
+        return $this->belongsToMany(Utility::class)->withTimestamps();
+    }
+
+    public function rentRecords()
+    {
+        return $this->hasMany(RentRecord::class);
+    }
+
+    public function occupants()
+    {
+        return Tenant::where(fn ($query) => $query->where('unit_id', $this->id)
+            ->orWhereHas('transfers', fn ($transfers) => $transfers->where('from_unit_id', $this->id)));
     }
 
     // ============ Property Passport ============

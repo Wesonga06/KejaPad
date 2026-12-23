@@ -7,6 +7,7 @@ use App\Models\MoveOutInspection;
 use App\Models\Unit;
 use App\Models\UnitConditionAssessment;
 use App\Models\UnitInspection;
+use App\Models\UnitTransfer;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -25,10 +26,10 @@ class UnitPassportService
     public function overview(Unit $unit): array
     {
         $activeTenant = $unit->tenant;
-        $lastMoveOut = $unit->tenants()
-            ->whereNotNull('move_out_date')
-            ->orderByDesc('move_out_date')
-            ->first();
+        $lastMoveOut = collect([
+            $unit->tenants()->whereNotNull('move_out_date')->max('move_out_date'),
+            UnitTransfer::where('from_unit_id', $unit->id)->max('moved_on'),
+        ])->filter()->map(fn ($date) => Carbon::parse($date))->max();
 
         return [
             'active_tenant' => $activeTenant,
@@ -42,7 +43,7 @@ class UnitPassportService
                 'inspections' => $unit->inspections()->count(),
                 'documents' => $unit->documents()->count(),
                 'maintenance' => $unit->maintenanceRequests()->count(),
-                'tenancies' => $unit->tenants()->count(),
+                'tenancies' => $unit->occupants()->count(),
             ],
         ];
     }

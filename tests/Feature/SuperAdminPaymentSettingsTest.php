@@ -109,7 +109,7 @@ class SuperAdminPaymentSettingsTest extends TestCase
     {
         $landlord = User::factory()->landlord()->create();
 
-        $this->actingAs($landlord)->get(route('super_admin.payments.index'))->assertForbidden();
+        $this->actingAs($landlord)->get(route('super_admin.payments.index'))->assertNotFound();
     }
 
     private function pendingPayment(): MpesaPayment

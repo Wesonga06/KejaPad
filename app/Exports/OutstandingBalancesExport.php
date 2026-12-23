@@ -21,7 +21,7 @@ class OutstandingBalancesExport implements FromCollection, WithHeadings, WithSty
 
     public function collection(): Collection
     {
-        $propertyIds = Property::where('user_id', $this->landlordId)->pluck('id');
+        $propertyIds = Property::withTrashed()->where('user_id', $this->landlordId)->pluck('id');
 
         return RentRecord::whereIn('property_id', $propertyIds)
             ->whereIn('status', ['pending', 'partial', 'overdue'])

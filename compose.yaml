@@ -1,0 +1,74 @@
+name: kejapad
+
+x-app: &app
+  build: .
+  image: kejapad-app
+  init: true
+  restart: unless-stopped
+  environment:
+    PHP_CLI_SERVER_WORKERS: 4
+    APP_URL: http://localhost:${APP_PORT:-8000}
+    MPESA_ENV:
+    MPESA_CONSUMER_KEY:
+    MPESA_CONSUMER_SECRET:
+    MPESA_SHORTCODE:
+    MPESA_PASSKEY:
+    MPESA_CALLBACK_URL:
+    MPESA_CALLBACK_ALLOWED_IPS:
+    MPESA_CALLBACK_ENFORCE_IP:
+  volumes:
+    - storage:/var/www/html/storage
+    - ./app:/var/www/html/app:ro
+    - ./config:/var/www/html/config:ro
+    - ./database:/var/www/html/database:ro
+    - ./public/css:/var/www/html/public/css:ro
+    - ./public/js:/var/www/html/public/js:ro
+    - ./resources:/var/www/html/resources:ro
+    - ./routes:/var/www/html/routes:ro
+    - ./tests:/var/www/html/tests:ro
+
+services:
+  app:
+    <<: *app
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  db:
+    build:
+      context: docker
+      dockerfile: mysql.Dockerfile
+    image: kejapad-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: kejapad
+      MYSQL_USER: kejapad
+      MYSQL_PASSWORD: kejapad
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ukejapad -pkejapad --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+volumes:
+  database:
+  storage:

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Passport\AcknowledgeUnitInspectionRequest;
+use App\Models\MaintenanceRequest;
 use App\Models\Unit;
 use App\Models\UnitConditionAssessment;
 use App\Models\UnitDocument;
@@ -46,35 +47,42 @@ class TenantPassportController extends Controller
         ];
 
         // Tenants only see documents explicitly shared with them.
-        $documents = $unit->documents()
+        $documents = UnitDocument::whereIn('unit_id', $tenant->stays()->pluck('unit_id'))
             ->where('visibility', UnitDocument::VISIBILITY_TENANT)
-            ->with('uploadedBy')
+            ->with(['uploadedBy', 'unit'])
             ->latest()
-            ->get();
+            ->get()
+            ->filter(fn (UnitDocument $document) => $tenant->canSeeDocument($document))
+            ->values();
 
-        $inspections = $unit->inspections()
-            ->where(function ($query) use ($tenant) {
-                $query->where('tenant_id', $tenant->id)
-                    ->orWhereNull('tenant_id');
-            })
-            ->with(['inspectedBy'])
+        $inspections = UnitInspection::where(function ($query) use ($tenant, $unit) {
+            $query->where('tenant_id', $tenant->id)
+                ->when($tenant->is_active, fn ($query) => $query->orWhere(fn ($own) => $own->whereNull('tenant_id')->where('unit_id', $unit->id)));
+        })
+            ->with(['inspectedBy', 'unit'])
             ->latest('inspection_date')
             ->get();
 
         $tab = $request->string('tab')->toString() ?: 'overview';
+        $ended = ! $tenant->is_active;
+
+        if ($ended && $tab !== 'documents') {
+            $tab = 'inspections';
+        }
 
         return view('passport.show', [
             'mode' => 'tenant',
+            'ended' => $ended,
             'property' => $unit->property,
             'unit' => $unit,
-            'overview' => $this->passport->overview($unit),
-            'condition' => $this->passport->conditionSummary($unit),
+            'overview' => $ended ? [] : $this->passport->overview($unit),
+            'condition' => $ended ? [] : $this->passport->conditionSummary($unit),
             'comparison' => [],
-            'timeline' => $this->timeline->build($unit, $filters, $viewer),
-            'recentActivity' => $this->passport->recentActivity($unit, $viewer, 6),
+            'timeline' => $ended ? collect() : $this->timeline->build($unit, $filters, $viewer),
+            'recentActivity' => $ended ? collect() : $this->passport->recentActivity($unit, $viewer, 6),
             'inspections' => $inspections,
             'documents' => $documents,
-            'maintenance' => $unit->maintenanceRequests()->where('tenant_id', $tenant->id)->latest()->get(),
+            'maintenance' => MaintenanceRequest::where('tenant_id', $tenant->id)->latest()->get(),
             'assessments' => collect(),
             'filters' => $filters,
             'tab' => $tab,

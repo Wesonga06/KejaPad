@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Tenant\UpdateTenantProfileRequest;
 use App\Models\RentRecord;
-use App\Models\Tenant;
 use App\Services\PaymentBehaviourService;
 use App\Services\RentStatusService;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +12,7 @@ class TenantController extends Controller
 {
     public function dashboard(RentStatusService $status, PaymentBehaviourService $behaviour)
     {
-        $tenant = Tenant::where('user_id', auth()->id())
+        $tenant = auth()->user()->tenantProfile()
             ->with(['property', 'unit'])
             ->first();
 
@@ -21,11 +20,21 @@ class TenantController extends Controller
             return view('tenant.no-profile');
         }
 
+        if (! $tenant->is_active) {
+            return view('tenant.former', [
+                'tenant' => $tenant,
+                'rentStatus' => $status->summary($tenant),
+                'deposit' => $tenant->securityDeposit,
+            ]);
+        }
+
         // Current month rent record
         $currentRent = RentRecord::where('tenant_id', $tenant->id)
             ->where('month', date('n'))
             ->where('year', date('Y'))
             ->first();
+
+        $utilityCharges = $tenant->utilityCharges()->forPeriod((int) date('n'), (int) date('Y'))->orderBy('name')->get();
 
         // Recent payment history
         $recentPayments = RentRecord::where('tenant_id', $tenant->id)
@@ -51,6 +60,7 @@ class TenantController extends Controller
         return view('tenant.dashboard', compact(
             'tenant',
             'currentRent',
+            'utilityCharges',
             'recentPayments',
             'totalOutstanding',
             'rentStatus',
@@ -62,7 +72,7 @@ class TenantController extends Controller
 
     public function paymentHistory(RentStatusService $status, PaymentBehaviourService $behaviour)
     {
-        $tenant = Tenant::where('user_id', auth()->id())->firstOrFail();
+        $tenant = auth()->user()->tenantProfile()->firstOrFail();
 
         $base = RentRecord::where('tenant_id', $tenant->id);
 
@@ -74,10 +84,12 @@ class TenantController extends Controller
         $totalBalance = $summary['outstanding'];
         $ledger = $status->breakdown($tenant);
         $payments = $tenant->payments()->latest('payment_date')->latest('id')->paginate(15);
+        $utilityCharges = $tenant->utilityCharges()->orderByDesc('year')->orderByDesc('month')->orderBy('name')->paginate(15, ['*'], 'utilities_page')->withQueryString();
         $behaviour = $behaviour->indicators($tenant, now()->subMonths(6));
 
         return view('tenant.payments', compact(
             'tenant',
+            'utilityCharges',
             'payments',
             'totalRecords',
             'paidCount',
@@ -91,7 +103,7 @@ class TenantController extends Controller
 
     public function profile()
     {
-        $tenant = Tenant::where('user_id', auth()->id())
+        $tenant = auth()->user()->tenantProfile()
             ->with(['property', 'unit'])
             ->first();
 

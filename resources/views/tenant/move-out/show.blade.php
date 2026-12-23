@@ -24,7 +24,7 @@
             <a href="{{ route('tenant.move-out.index') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-2"></i> Back
             </a>
-            @if($moveOut->status === 'submitted' || $moveOut->status === 'under_review' || $moveOut->status === 'awaiting_tenant_info')
+            @if($moveOut->tenant?->is_active && in_array($moveOut->status, ['submitted', 'under_review', 'awaiting_tenant_info'], true))
                 <form method="POST" action="{{ route('tenant.move-out.cancel', $moveOut) }}"
                       onsubmit="return confirm('Cancel this Notice to Vacate?');">
                     @csrf @method('PATCH')

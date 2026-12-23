@@ -5,13 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Maintenance\StoreMaintenanceRequest;
 use App\Models\MaintenanceRequest;
 use App\Models\MaintenanceRequestEvent;
-use App\Models\Tenant;
 
 class TenantMaintenanceController extends Controller
 {
     public function index()
     {
-        $tenant = Tenant::where('user_id', auth()->id())->firstOrFail();
+        $tenant = auth()->user()->tenantProfile()->firstOrFail();
         $requests = MaintenanceRequest::where('tenant_id', $tenant->id)
             ->latest()
             ->paginate(15);
@@ -26,7 +25,7 @@ class TenantMaintenanceController extends Controller
 
     public function store(StoreMaintenanceRequest $request)
     {
-        $tenant = Tenant::where('user_id', auth()->id())->firstOrFail();
+        $tenant = auth()->user()->tenantProfile()->firstOrFail();
         $photoPath = null;
 
         if ($request->hasFile('photo')) {

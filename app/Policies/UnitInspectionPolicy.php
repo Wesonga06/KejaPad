@@ -14,6 +14,10 @@ class UnitInspectionPolicy
 
     public function view(User $user, UnitInspection $inspection): bool
     {
+        if ($user->isTenant()) {
+            return $this->belongsToTenant($user, $inspection);
+        }
+
         return $user->can('viewPassport', $inspection->unit);
     }
 
@@ -41,7 +45,18 @@ class UnitInspectionPolicy
             return false;
         }
 
-        return $inspection->tenant?->user_id === $user->id
-            || $inspection->unit?->tenants()->where('user_id', $user->id)->exists();
+        return $this->belongsToTenant($user, $inspection);
+    }
+
+    protected function belongsToTenant(User $user, UnitInspection $inspection): bool
+    {
+        if ($inspection->tenant_id !== null) {
+            return $inspection->tenant?->user_id === $user->id;
+        }
+
+        return (bool) $inspection->unit?->tenants()
+            ->where('user_id', $user->id)
+            ->where('is_active', true)
+            ->exists();
     }
 }

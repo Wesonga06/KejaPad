@@ -102,19 +102,23 @@
                 </form>
             </div>
 
-            <!-- Delete Account -->
+            @php($closesAccount = $user->properties()->withTrashed()->exists())
             <div class="kp-card" style="border-color: var(--kp-danger);">
                 <div class="kp-card-header">
                     <div>
-                        <h2 class="kp-card-title" style="color:var(--kp-danger);">Delete Account</h2>
+                        <h2 class="kp-card-title" style="color:var(--kp-danger);">{{ $closesAccount ? 'Close account' : 'Delete account' }}</h2>
                         <p class="kp-card-subtitle">
-                            Once your account is deleted, all of its resources and data will be permanently removed.
+                            @if($closesAccount)
+                                Your properties are archived and you can no longer sign in. Tenant, rent and payment records are kept. Only an administrator can reopen the account.
+                            @else
+                                Your account will be permanently deleted. This cannot be undone.
+                            @endif
                         </p>
                     </div>
                 </div>
 
                 <form method="POST" action="{{ route('profile.destroy') }}"
-                      onsubmit="return confirm('Are you sure you want to delete your account? This cannot be undone.')">
+                      onsubmit="return confirm('{{ $closesAccount ? 'Close your account? You will be signed out.' : 'Delete your account? This cannot be undone.' }}')">
                     @csrf
                     @method('DELETE')
 
@@ -129,7 +133,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-outline-danger mt-3">
-                        <i class="bi bi-trash me-2"></i> Delete Account
+                        {{ $closesAccount ? 'Close account' : 'Delete account' }}
                     </button>
                 </form>
             </div>

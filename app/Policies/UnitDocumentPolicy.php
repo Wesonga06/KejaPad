@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Tenant;
 use App\Models\UnitDocument;
 use App\Models\User;
 
@@ -40,7 +41,8 @@ class UnitDocumentPolicy
 
         return $user->isTenant()
             && $document->isTenantVisible()
-            && $unit->tenants()->where('user_id', $user->id)->exists();
+            && $unit->occupants()->where('user_id', $user->id)->get()
+                ->contains(fn (Tenant $tenant) => $tenant->canSeeDocument($document));
     }
 
     public function create(User $user): bool

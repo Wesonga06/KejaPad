@@ -13,6 +13,7 @@ use App\Services\DepositService;
 use App\Services\PaymentBehaviourService;
 use App\Services\RentAllocationService;
 use App\Services\RentStatusService;
+use App\Services\TenantInvitationService;
 use App\Services\TurnoverService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ class LandlordTenantController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $properties = Property::where('user_id', auth()->id())->orderBy('name')->get();
+        $properties = Property::withTrashed()->where('user_id', auth()->id())->orderBy('name')->get();
 
         return view('landlord.tenants.index', compact('tenants', 'properties'));
     }
@@ -84,18 +85,14 @@ class LandlordTenantController extends Controller
     }
 
     // Store new tenant
-    public function store(StoreTenantRequest $request, DepositService $deposits, TurnoverService $turnovers)
+    public function store(StoreTenantRequest $request, DepositService $deposits, TurnoverService $turnovers, TenantInvitationService $invitations)
     {
         $property = Property::findOrFail($request->property_id);
         $this->authorize('view', $property);
 
-        if ($request->filled('create_account') && $request->filled('email')) {
-            $request->validate([
-                'password' => 'required|min:8|confirmed',
-            ]);
-        }
+        $invites = $request->boolean('create_account') && $request->existingAccount();
 
-        return DB::transaction(function () use ($request, $property, $deposits, $turnovers) {
+        return DB::transaction(function () use ($request, $property, $deposits, $turnovers, $invitations, $invites) {
             $unit = Unit::query()->whereKey($request->unit_id)->lockForUpdate()->firstOrFail();
 
             if ((int) $unit->property_id !== (int) $property->id) {
@@ -112,13 +109,7 @@ class LandlordTenantController extends Controller
 
             $userId = null;
 
-            if ($request->filled('create_account') && $request->filled('email')) {
-                if (User::where('email', $request->email)->exists()) {
-                    throw ValidationException::withMessages([
-                        'email' => 'This email is already registered.',
-                    ]);
-                }
-
+            if ($request->boolean('create_account') && ! $invites) {
                 $user = User::create([
                     'name' => $request->full_name,
                     'email' => $request->email,
@@ -145,6 +136,12 @@ class LandlordTenantController extends Controller
                 'is_active' => true,
             ]);
 
+            if ($invites) {
+                $invitations->invite($tenant, $request->email, $request->user());
+            }
+
+            $invited = $invites ? ' An invitation was sent to their existing account.' : '';
+
             $deposits->ensureForTenant($tenant, (float) $unit->rent_amount);
 
             if (config('tenancy.require_deposit_before_move_in', true)) {
@@ -154,14 +151,14 @@ class LandlordTenantController extends Controller
                 return redirect()->route('landlord.tenants.index')
                     ->with('success', $tenant->full_name.' added. The unit is reserved pending '
                         .'verification of the KES '.number_format($deposits->requiredAmount((float) $unit->rent_amount), 2)
-                        .' security deposit before move-in.');
+                        .' security deposit before move-in.'.$invited);
             }
 
             $unit->update(['status' => 'occupied']);
             $turnovers->linkIncomingTenant($unit->fresh(), $tenant, auth()->user());
 
             return redirect()->route('landlord.tenants.index')
-                ->with('success', 'Tenant added successfully.');
+                ->with('success', 'Tenant added successfully.'.$invited);
         });
     }
 
@@ -215,6 +212,7 @@ class LandlordTenantController extends Controller
 
             $tenant->update([
                 'is_active' => false,
+                'invited_user_id' => null,
                 'move_out_date' => now()->toDateString(),
             ]);
 
@@ -225,16 +223,6 @@ class LandlordTenantController extends Controller
             if (! $anotherActiveTenant) {
                 $unit->update(['status' => 'vacant']);
                 $unitVacant = true;
-            }
-
-            if ($tenant->user_id) {
-                $hasOtherActiveTenancy = Tenant::where('user_id', $tenant->user_id)
-                    ->where('is_active', true)
-                    ->exists();
-
-                if (! $hasOtherActiveTenancy) {
-                    User::query()->whereKey($tenant->user_id)->lockForUpdate()->first()?->update(['is_active' => false]);
-                }
             }
         });
 
@@ -248,13 +236,15 @@ class LandlordTenantController extends Controller
     {
         $this->authorize('view', $tenant);
 
-        $tenant->load(['property', 'unit']);
+        $tenant->load(['property', 'unit', 'user', 'invitedUser', 'transfers.fromUnit', 'transfers.toUnit']);
 
         $summary = $status->summary($tenant);
         $breakdown = $status->breakdown($tenant);
         $indicators = $behaviour->indicators($tenant, now()->subMonths(6));
         $notices = $tenant->rentNotices()->latest('issued_at')->latest('id')->get();
         $payments = $tenant->payments()->with(['allocations.rentRecord', 'reversals'])->latest('payment_date')->latest('id')->take(50)->get();
+
+        $utilityCharges = $tenant->utilityCharges()->orderByDesc('year')->orderByDesc('month')->orderBy('name')->take(50)->get();
 
         $deposit = $tenant->securityDeposit;
         $activeMoveOut = $tenant->moveOutRequests()->whereNotIn('status', ['completed', 'rejected', 'cancelled'])->latest('submitted_at')->first();
@@ -266,6 +256,7 @@ class LandlordTenantController extends Controller
             'indicators',
             'notices',
             'payments',
+            'utilityCharges',
             'deposit',
             'activeMoveOut'
         ));

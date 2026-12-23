@@ -93,10 +93,10 @@ class SystemReportService
         return [
             'properties' => Property::count(),
             'properties_active' => Property::where('status', 'active')->count(),
-            'units' => Unit::count(),
-            'units_vacant' => Unit::where('status', 'vacant')->count(),
-            'units_occupied' => Unit::where('status', 'occupied')->count(),
-            'units_reserved' => Unit::where('status', 'reserved')->count(),
+            'units' => Unit::whereIn('property_id', Property::select('id'))->count(),
+            'units_vacant' => Unit::whereIn('property_id', Property::select('id'))->where('status', 'vacant')->count(),
+            'units_occupied' => Unit::whereIn('property_id', Property::select('id'))->where('status', 'occupied')->count(),
+            'units_reserved' => Unit::whereIn('property_id', Property::select('id'))->where('status', 'reserved')->count(),
             'tenants' => Tenant::where('is_active', true)->count(),
             'caretakers' => User::where('role', 'caretaker')->where('is_active', true)->count(),
         ];

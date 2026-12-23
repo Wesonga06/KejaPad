@@ -32,7 +32,7 @@ class MpesaController extends Controller
         $this->authorize('pay', $rent);
         abort_if($rent->status === 'paid', 403);
 
-        $tenant = Tenant::where('user_id', auth()->id())->firstOrFail();
+        $tenant = auth()->user()->tenantProfile()->firstOrFail();
 
         // Get any pending payment for this record
         $pendingPayment = MpesaPayment::where('rent_record_id', $rent->id)
@@ -46,7 +46,7 @@ class MpesaController extends Controller
     // Initiate STK Push
     public function initiate(InitiatePaymentRequest $request, RentRecord $rent)
     {
-        $tenant = Tenant::where('user_id', auth()->id())->firstOrFail();
+        $tenant = auth()->user()->tenantProfile()->firstOrFail();
 
         $amount = min((float) $request->amount, $rent->balance());
 

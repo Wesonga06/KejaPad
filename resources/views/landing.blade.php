@@ -1,33 +1,33 @@
 @php
     $features = [
-        ['buildings', 'Properties and units', 'Track every block, unit, rent amount and vacancy.', 'wide'],
+        ['buildings', 'Properties and units', 'Track every block, unit, rent amount and vacancy. Add utility charges only to the units that need them.', 'wide'],
         ['phone', 'M-Pesa rent', 'Tenants pay by STK Push. The rent record updates when M-Pesa confirms.', 'lime'],
-        ['people', 'Tenants', 'Profiles, emergency contacts, deposits and full payment history.', ''],
-        ['tools', 'Repairs', 'Tenants report. Caretakers fix and add photos. Landlords verify.', ''],
+        ['people', 'Tenants', 'Profiles, emergency contacts and full payment history. Move a tenant between units without losing their records.', ''],
+        ['tools', 'Repairs', 'Tenants report. Caretakers fix and add photos. Each unit keeps its condition history.', ''],
         ['megaphone', 'Announcements', 'Post water, power and security notices to the right people.', ''],
+        ['box-arrow-right', 'Move-outs and deposits', 'Notice, inspection, deposit settlement, then the unit is made ready again.', ''],
+        ['bell', 'Arrears and alerts', 'Remind tenants about overdue rent, record formal notices, and spot problems such as repeated repairs early.', 'wide'],
         ['bar-chart', 'Reports', 'Export collection, arrears, occupancy and maintenance to PDF or Excel.', 'dark'],
     ];
     $roles = [
         ['Landlords', 'Run properties, tenants, rent and reports from one dashboard.'],
         ['Tenants', 'Check your balance, pay by M-Pesa and report repairs.'],
         ['Caretakers', 'See assigned jobs, update progress and keep a work history.'],
-        ['Administrators', 'Approve landlords, manage users and set up payments and SMS.'],
     ];
     $steps = [
-        ['Create your account', 'Register as a landlord. An administrator reviews and approves your account.', 'person-plus'],
+        ['Create your account', 'Register as a landlord. We review and approve your account.', 'person-plus'],
         ['Add your properties', 'Create each property, then its units and their rent.', 'buildings'],
-        ['Bring in tenants', 'Assign tenants to units and give them their own login.', 'people'],
-        ['Collect rent', 'Generate the month, then let tenants pay by M-Pesa.', 'phone'],
+        ['Bring in tenants', 'Assign tenants to units, then create their login or invite their existing account.', 'people'],
+        ['Collect rent', 'Rent is billed on the 1st of each month. Tenants pay by M-Pesa.', 'phone'],
     ];
     $ticker = ['Rent collection', 'M-Pesa STK Push', 'Arrears', 'Deposits', 'Move-outs', 'Repairs', 'Inspections', 'Turnovers', 'Notices', 'Reports'];
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-KE">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KejaPad — Property Management System</title>
-    <meta name="description" content="Manage properties, tenants, M-Pesa rent and repairs in one place.">
+    @include('partials.seo')
     @include('partials.theme-head')
     <link href="{{ asset('css/kejapad-landing.css') }}?v={{ @filemtime(public_path('css/kejapad-landing.css')) }}" rel="stylesheet">
 </head>
@@ -67,7 +67,7 @@
 
         <div class="lp-hero-copy">
             <p>Property management for Kenyan landlords, tenants and caretakers, with M-Pesa built in.</p>
-            <a href="{{ route('register') }}" class="btn btn-primary btn-arrow">Get started free <x-arrow /></a>
+            <a href="{{ route('register') }}" class="btn btn-primary btn-arrow">Get started <x-arrow /></a>
         </div>
 
         <div class="lp-hero-stat" aria-hidden="true">
@@ -143,7 +143,7 @@
     <section class="lp-qr kp-on-dark" id="qrcode">
         <div data-reveal>
             <h2>Share it at the gate.</h2>
-            <p>Print the QR code. Tenants scan it with a phone camera to open KejaPad.</p>
+            <p>Print the QR code. Tenants scan it with a phone camera to open KejaPad and sign in. New tenants need their landlord to add them to a unit first.</p>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('register') }}" class="btn btn-gold btn-arrow">Create an account <x-arrow /></a>
                 <a href="{{ route('qrcode') }}" class="btn lp-ghost" target="_blank" rel="noopener">Open QR page</a>
@@ -174,7 +174,9 @@
         <a href="{{ route('login') }}">Log in</a>
         <a href="{{ route('register') }}">Register</a>
         <a href="{{ route('qrcode') }}">QR code</a>
-        <a href="mailto:info@kejapad.co.ke">info@kejapad.co.ke</a>
+        @if(config('app.contact_email'))
+            <a href="mailto:{{ config('app.contact_email') }}">{{ config('app.contact_email') }}</a>
+        @endif
     </nav>
     <small>&copy; {{ date('Y') }} KejaPad, Nairobi</small>
 </footer>

@@ -12,9 +12,11 @@
             </p>
         </div>
         <div class="kp-page-actions">
+            @can('create', App\Models\MaintenanceRequest::class)
             <a href="{{ route('tenant.maintenance.create') }}" class="btn btn-primary">
                 <i class="bi bi-plus-circle me-2"></i> New Request
             </a>
+            @endcan
         </div>
     </div>
 
@@ -22,10 +24,12 @@
         <div class="stat-card text-center py-5">
             <i class="bi bi-tools" style="font-size:3rem; color:var(--kp-faint);"></i>
             <p class="mt-3 text-muted">No maintenance requests yet.</p>
+            @can('create', App\Models\MaintenanceRequest::class)
             <a href="{{ route('tenant.maintenance.create') }}"
                class="btn btn-primary mt-2">
                 <i class="bi bi-plus-circle me-2"></i> Submit Request
             </a>
+            @endcan
         </div>
     @else
         <div class="stat-card">
