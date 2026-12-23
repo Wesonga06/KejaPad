@@ -165,33 +165,33 @@
                             @endif
                         </div>
                     @endif
+                @endif
 
-                    @if($canAssign)
-                        <form method="POST" action="{{ route('landlord.move-outs.inspection.assign', $moveOut) }}" class="row g-2 mt-3 align-items-end">
-                            @csrf
-                            <div class="col-md-5">
-                                <label class="form-label" for="caretaker_id">Assign caretaker</label>
-                                <select name="caretaker_id" id="caretaker_id" class="form-select" required>
-                                    <option value="">Select caretaker...</option>
-                                    @foreach($caretakers as $caretaker)
-                                        <option value="{{ $caretaker->id }}">{{ $caretaker->name }}</option>
-                                    @endforeach
-                                </select>
-                                @if($caretakers->isEmpty())
-                                    <div class="form-text text-danger">No caretakers are assigned to this property.</div>
-                                @endif
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label" for="scheduled_at">Schedule (optional)</label>
-                                <input type="datetime-local" name="scheduled_at" id="scheduled_at" class="form-control">
-                            </div>
-                            <div class="col-md-3">
-                                <button class="btn btn-primary w-100" @disabled($caretakers->isEmpty())>
-                                    <i class="bi bi-person-plus me-1"></i> Assign
-                                </button>
-                            </div>
-                        </form>
-                    @endif
+                @if($canAssign)
+                    <form method="POST" action="{{ route('landlord.move-outs.inspection.assign', $moveOut) }}" class="row g-2 mt-3 align-items-end">
+                        @csrf
+                        <div class="col-md-5">
+                            <label class="form-label" for="caretaker_id">Assign caretaker</label>
+                            <select name="caretaker_id" id="caretaker_id" class="form-select" required>
+                                <option value="">Select caretaker...</option>
+                                @foreach($caretakers as $caretaker)
+                                    <option value="{{ $caretaker->id }}">{{ $caretaker->name }}</option>
+                                @endforeach
+                            </select>
+                            @if($caretakers->isEmpty())
+                                <div class="form-text text-danger">No caretakers are assigned to this property.</div>
+                            @endif
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="scheduled_at">Schedule (optional)</label>
+                            <input type="datetime-local" name="scheduled_at" id="scheduled_at" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary w-100" @disabled($caretakers->isEmpty())>
+                                <i class="bi bi-person-plus me-1"></i> Assign
+                            </button>
+                        </div>
+                    </form>
                 @endif
             </div>
         </div>
