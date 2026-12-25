@@ -163,6 +163,16 @@ class MoveOutRequest extends Model
         ], true);
     }
 
+    public function isApproved(): bool
+    {
+        return in_array($this->status, [
+            self::STATUS_APPROVED,
+            self::STATUS_INSPECTION_SCHEDULED,
+            self::STATUS_INSPECTION_COMPLETED,
+            self::STATUS_AWAITING_CLEARANCE,
+        ], true);
+    }
+
     public function statusBadgeClass(): string
     {
         return match ($this->status) {

@@ -42,9 +42,9 @@ class FormerTenantAccessTest extends TestCase
         $this->tenant = $this->makeTenant($this->property, $this->unit, $this->user);
     }
 
-    private function endTenancy(): void
+    private function endTenancy(?string $acknowledged = null): void
     {
-        $this->actingAs($this->owner)->patch(route('landlord.tenants.deactivate', $this->tenant))->assertRedirect();
+        $this->actingAs($this->owner)->patch(route('landlord.tenants.deactivate', $this->tenant), ['acknowledged' => $acknowledged])->assertSessionHasNoErrors()->assertRedirect();
         auth()->logout();
     }
 
@@ -94,7 +94,7 @@ class FormerTenantAccessTest extends TestCase
             'status' => 'partial',
         ]);
         $this->makeDeposit($this->tenant, $this->property, $this->unit, 10000, 10000);
-        $this->endTenancy();
+        $this->endTenancy('6000.00/0.00/10000.00');
 
         $this->post('/login', ['email' => $this->user->email, 'password' => 'password']);
         $this->assertAuthenticatedAs($this->user);
@@ -165,7 +165,7 @@ class FormerTenantAccessTest extends TestCase
         $moveOut = app(MoveOutService::class)->createRequest($this->tenant, [
             'proposed_move_out_date' => now()->addMonthsNoOverflow(1)->toDateString(),
         ], $this->user);
-        $this->endTenancy();
+        $this->tenant->update(['is_active' => false, 'move_out_date' => now()->toDateString()]);
 
         $this->actingAs($this->user);
         foreach ([route('tenant.move-out.index'), route('tenant.move-out.show', $moveOut)] as $url) {

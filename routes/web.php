@@ -26,7 +26,9 @@ use App\Http\Controllers\MaintenanceEvidenceController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PassportFileController;
+use App\Http\Controllers\PaymentAccountController;
 use App\Http\Controllers\PaymentReversalController;
+use App\Http\Controllers\PaymentSubmissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyAlertSettingController;
 use App\Http\Controllers\PropertyController;
@@ -43,6 +45,7 @@ use App\Http\Controllers\SuperAdmin\SystemReportController;
 use App\Http\Controllers\SuperAdmin\SystemSettingController;
 use App\Http\Controllers\SuperAdmin\TurnoverController as SuperAdminTurnoverController;
 use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\TenancyClosingController;
 use App\Http\Controllers\TenantAnnouncementController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantDepositController;
@@ -200,7 +203,8 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::delete('/tenants/{tenant}/invitation', [TenantInvitationController::class, 'destroy'])->name('tenants.invitation.destroy');
     Route::get('/tenants/{tenant}/move', [UnitTransferController::class, 'create'])->name('tenants.move.create');
     Route::post('/tenants/{tenant}/move', [UnitTransferController::class, 'store'])->name('tenants.move.store');
-    Route::patch('/tenants/{tenant}/deactivate', [LandlordTenantController::class, 'deactivate'])->name('tenants.deactivate');
+    Route::get('/tenants/{tenant}/close', [TenancyClosingController::class, 'create'])->name('tenants.close');
+    Route::patch('/tenants/{tenant}/deactivate', [TenancyClosingController::class, 'store'])->name('tenants.deactivate');
     Route::get('/properties/{property}/get-units', [LandlordTenantController::class, 'getUnits'])->name('properties.get-units');
 
     // Tenant rent account: payments + notices
@@ -272,6 +276,11 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::delete('/caretakers/{caretaker}/properties/{property}', [LandlordCaretakerInvitationController::class, 'revokeCaretakerAccess'])->name('caretakers.revoke-access');
 
     // M-Pesa Payments
+    Route::resource('payment-accounts', PaymentAccountController::class)->except(['create', 'show'])->parameters(['payment-accounts' => 'paymentAccount']);
+    Route::get('/payment-submissions', [PaymentSubmissionController::class, 'index'])->name('payment-submissions.index');
+    Route::post('/payment-submissions/{submission}/confirm', [PaymentSubmissionController::class, 'confirm'])->name('payment-submissions.confirm');
+    Route::post('/payment-submissions/{submission}/reject', [PaymentSubmissionController::class, 'reject'])->name('payment-submissions.reject');
+
     Route::get('/mpesa-payments', [MpesaController::class, 'landlordPayments'])->name('mpesa-payments');
     Route::post('/mpesa-payments/{payment}/confirm', [MpesaController::class, 'landlordConfirm'])->name('mpesa-payments.confirm');
     Route::post('/mpesa-payments/{payment}/reject', [MpesaController::class, 'landlordReject'])->name('mpesa-payments.reject');
@@ -382,6 +391,7 @@ Route::middleware(array_merge(['auth', 'role:tenant'], $verified))->prefix('tena
 
         // M-Pesa Payments
         Route::get('/pay/{rent}', [MpesaController::class, 'payPage'])->name('pay');
+        Route::post('/pay/{rent}/submit', [PaymentSubmissionController::class, 'store'])->name('pay.submit');
         Route::post('/pay/{rent}/initiate', [MpesaController::class, 'initiate'])->name('pay.initiate');
         Route::get('/pay/{rent}/pending', [MpesaController::class, 'pending'])->name('payment.pending');
         Route::get('/payment/{payment}/status', [MpesaController::class, 'checkStatus'])->name('payment.status');
