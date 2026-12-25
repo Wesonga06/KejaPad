@@ -6,7 +6,6 @@ use App\Models\MoveOutInspection;
 use App\Models\MoveOutRequest;
 use App\Models\RentAudit;
 use App\Models\Tenant;
-use App\Models\Unit;
 use App\Models\User;
 use App\Notifications\InspectionAssignedNotification;
 use App\Notifications\InspectionCompletedNotification;
@@ -21,8 +20,8 @@ class MoveOutService
 {
     public function __construct(
         protected SmsService $sms,
-        protected AuditService $audit,
         protected TurnoverService $turnovers,
+        protected TenancyClosingService $closing,
     ) {}
 
     // Earliest date a tenant may move out given the submission date and notice period
@@ -166,8 +165,12 @@ class MoveOutService
 
             $request->update($updates);
 
-            if ($status === MoveOutRequest::STATUS_COMPLETED) {
-                $this->closeTenancy($request->fresh());
+            if ($status === MoveOutRequest::STATUS_COMPLETED && $request->tenant?->is_active) {
+                $this->closing->close($request->tenant, [
+                    'moved_out_on' => $request->actual_move_out_date?->toDateString(),
+                    'final_readings' => $meta['final_readings'] ?? [],
+                    'acknowledged' => $meta['acknowledged'] ?? null,
+                ], $actor, $request);
             }
 
             RentAudit::record('move_out_status_changed', $request, [
@@ -317,46 +320,20 @@ class MoveOutService
             ]);
         }
 
-        if ($request->status !== MoveOutRequest::STATUS_AWAITING_CLEARANCE
-            && $request->canTransitionTo(MoveOutRequest::STATUS_AWAITING_CLEARANCE)) {
-            $request->update(['status' => MoveOutRequest::STATUS_AWAITING_CLEARANCE]);
-            $request->refresh();
-        }
+        return DB::transaction(function () use ($request, $actor, $data) {
+            if ($request->status !== MoveOutRequest::STATUS_AWAITING_CLEARANCE
+                && $request->canTransitionTo(MoveOutRequest::STATUS_AWAITING_CLEARANCE)) {
+                $request->update(['status' => MoveOutRequest::STATUS_AWAITING_CLEARANCE]);
+                $request->refresh();
+            }
 
-        return $this->transition($request, MoveOutRequest::STATUS_COMPLETED, $actor, [
-            'clearance_decision' => $data['clearance_decision'] ?? 'cleared',
-            'actual_move_out_date' => $data['actual_move_out_date'] ?? null,
-            'notes' => $data['notes'] ?? null,
-        ]);
-    }
-
-    // Deactivate the tenancy and free the unit once clearance is complete.
-    protected function closeTenancy(MoveOutRequest $request): void
-    {
-        $tenant = Tenant::query()->whereKey($request->tenant_id)->lockForUpdate()->first();
-        $unit = Unit::query()->whereKey($request->unit_id)->lockForUpdate()->first();
-
-        $tenant?->update([
-            'is_active' => false,
-            'invited_user_id' => null,
-            'move_out_date' => ($request->actual_move_out_date?->isPast() ? $request->actual_move_out_date : now())->toDateString(),
-        ]);
-
-        $anotherActiveTenant = $unit && Tenant::where('unit_id', $unit->id)
-            ->where('is_active', true)
-            ->exists();
-
-        if ($unit && ! $anotherActiveTenant && $unit->status !== 'vacant') {
-            $previousStatus = $unit->status;
-            $unit->update(['status' => 'vacant']);
-
-            $this->audit->record(
-                'unit_status_changed',
-                'Unit '.$unit->unit_number.' status changed to Vacant on move-out clearance.',
-                ['status' => $previousStatus],
-                ['status' => 'vacant'],
-                $unit
-            );
-        }
+            return $this->transition($request, MoveOutRequest::STATUS_COMPLETED, $actor, [
+                'clearance_decision' => $data['clearance_decision'] ?? 'cleared',
+                'actual_move_out_date' => $data['actual_move_out_date'] ?? null,
+                'notes' => $data['notes'] ?? null,
+                'final_readings' => $data['final_readings'] ?? [],
+                'acknowledged' => $data['acknowledged'] ?? null,
+            ]);
+        });
     }
 }

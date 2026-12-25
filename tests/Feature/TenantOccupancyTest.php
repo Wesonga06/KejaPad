@@ -22,7 +22,7 @@ class TenantOccupancyTest extends TestCase
         $this->actingAs($owner)
             ->patch(route('landlord.tenants.deactivate', $tenant))
             ->assertRedirect()
-            ->assertSessionHas('success', 'Tenant deactivated and unit marked as vacant.');
+            ->assertSessionHas('success', 'Tenancy ended and unit marked as vacant.');
 
         $this->assertFalse($tenant->fresh()->is_active);
         $this->assertSame('vacant', $unit->fresh()->status);
@@ -42,7 +42,7 @@ class TenantOccupancyTest extends TestCase
         $this->actingAs($owner)
             ->patch(route('landlord.tenants.deactivate', $outgoing))
             ->assertRedirect()
-            ->assertSessionHas('success', 'Tenant deactivated. The unit remains assigned to another active tenancy.');
+            ->assertSessionHas('success', 'Tenancy ended. The unit remains assigned to another active tenancy.');
 
         $this->assertFalse($outgoing->fresh()->is_active);
         $this->assertTrue($remaining->fresh()->is_active);

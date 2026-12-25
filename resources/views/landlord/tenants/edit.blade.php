@@ -109,7 +109,7 @@
                     <i class="bi bi-info-circle me-1"></i>
                     Currently in <strong>{{ $tenant->unit->unit_number }}</strong>
                     at <strong>{{ $tenant->property->name }}</strong>.
-                    To change units, deactivate this tenant and add them again.
+                    To change units, use <a href="{{ route('landlord.tenants.move.create', $tenant) }}">Move to another unit</a>.
                 </small>
             </div>
 

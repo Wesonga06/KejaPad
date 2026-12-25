@@ -164,6 +164,13 @@ class Tenant extends Model
             ->latestOfMany();
     }
 
+    public function expectedMoveOutDate(): ?Carbon
+    {
+        $notice = $this->activeMoveOutRequest;
+
+        return $this->move_out_date ?? ($notice?->isApproved() ? $notice->proposed_move_out_date : null);
+    }
+
     // Landlord / property owner (via property)
     public function landlord()
     {

@@ -292,6 +292,25 @@ class RentAllocationService
         $this->syncRecord($rent);
     }
 
+    public function releaseToCredit(RentRecord $rent): void
+    {
+        $allocations = $rent->allocations()->lockForUpdate()->get();
+        $matches = abs((float) $allocations->sum('amount') - (float) $rent->amount_paid) < 0.01;
+        $reversed = PaymentReversalAllocation::whereIn('payment_allocation_id', $allocations->modelKeys())->exists();
+
+        if ($allocations->isEmpty() || ! $matches || $reversed) {
+            return;
+        }
+
+        foreach ($allocations as $allocation) {
+            $payment = Payment::whereKey($allocation->payment_id)->lockForUpdate()->firstOrFail();
+            $payment->update(['unallocated_amount' => round((float) $payment->unallocated_amount + (float) $allocation->amount, 2)]);
+            $allocation->delete();
+        }
+
+        $rent->update(['amount_paid' => 0]);
+    }
+
     /**
      * Recompute a rent record's cached amount_paid + status from its allocations.
      * Amounts are never capped below the true paid total; status is derived from data.
