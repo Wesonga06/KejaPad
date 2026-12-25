@@ -53,6 +53,10 @@ class RentOverdueNotification extends Notification
             }
         }
 
+        if (($this->summary['waiting'] ?? 0) > 0) {
+            $mail->line('KES '.number_format($this->summary['waiting'], 2).' you sent is waiting for your landlord to confirm and is not taken off these amounts yet.');
+        }
+
         return $mail
             ->line('Please settle the outstanding balance at your earliest convenience.')
             ->salutation('KejaPad');
