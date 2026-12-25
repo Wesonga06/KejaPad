@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\Payment;
+use App\Models\PaymentSubmission;
 use App\Models\RentNotice;
 use App\Models\Tenant;
 use App\Notifications\ArrearsEscalationNotification;
+use App\Notifications\PaymentWaitingNotification;
 use App\Notifications\RentOverdueNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +23,7 @@ class RentReminderService
      * Run the staged reminder / escalation workflow for all active tenants in arrears.
      * Duplicate notifications of the same type within the cooldown window are skipped.
      *
-     * @return array{reminders: int, escalations: int, skipped: int}
+     * @return array{reminders: int, escalations: int, skipped: int, held: int}
      */
     public function run(?Carbon $date = null): array
     {
@@ -29,7 +31,7 @@ class RentReminderService
         $schedule = config('rent.reminder_schedule', []);
         $cooldown = (int) config('rent.reminder_cooldown_days', 3);
 
-        $stats = ['reminders' => 0, 'escalations' => 0, 'skipped' => 0];
+        $stats = ['reminders' => 0, 'escalations' => 0, 'skipped' => 0, 'held' => 0];
 
         Tenant::where('is_active', true)
             ->with(['property.landlord', 'user', 'unit'])
@@ -44,6 +46,15 @@ class RentReminderService
                     $type = $this->stageFor($summary['max_overdue_days'], $schedule);
 
                     if ($type === null) {
+                        continue;
+                    }
+
+                    $summary['waiting'] = $this->waitingAmount($tenant);
+
+                    if ($summary['waiting'] >= $summary['arrears']) {
+                        $this->remindLandlordToConfirm($tenant, $summary['waiting'], $date, $cooldown);
+                        $stats['held']++;
+
                         continue;
                     }
 
@@ -153,7 +164,7 @@ class RentReminderService
             (string) $tenant->phone,
             [
                 'name' => $tenant->full_name,
-                'amount' => number_format((float) $summary['arrears'], 2),
+                'amount' => number_format((float) $summary['arrears'] - ($summary['waiting'] ?? 0), 2),
                 'due_date' => $summary['oldest_overdue']
                     ? $summary['oldest_overdue']->format('d M Y')
                     : $date->format('d M Y'),
@@ -188,6 +199,33 @@ class RentReminderService
                 'reference' => $p->reference,
             ])
             ->all();
+    }
+
+    protected function waitingAmount(Tenant $tenant): float
+    {
+        return round((float) $tenant->paymentSubmissions()->where('status', PaymentSubmission::STATUS_PENDING)->sum('amount')
+            + (float) $tenant->waitingMpesaPayments()->sum('amount'), 2);
+    }
+
+    protected function remindLandlordToConfirm(Tenant $tenant, float $amount, Carbon $date, int $cooldownDays): void
+    {
+        $landlord = $tenant->property?->landlord;
+        $submitted = $tenant->paymentSubmissions()->where('status', PaymentSubmission::STATUS_PENDING)->min('created_at');
+        $since = $submitted ?? $tenant->waitingMpesaPayments()->min('created_at');
+
+        if (! $landlord || ! config('rent.notify_landlord', true) || ! $since || Carbon::parse($since)->gte($date)) {
+            return;
+        }
+
+        $recent = $landlord->notifications()
+            ->where('type', PaymentWaitingNotification::class)
+            ->where('data->tenant_id', $tenant->id)
+            ->where('created_at', '>=', $date->copy()->subDays($cooldownDays))
+            ->exists();
+
+        if (! $recent) {
+            $landlord->notify(new PaymentWaitingNotification($tenant, $amount, route($submitted ? 'landlord.payment-submissions.index' : 'landlord.mpesa-payments')));
+        }
     }
 
     protected function recentlyNotified(Tenant $tenant, string $type, int $cooldownDays, Carbon $date): bool

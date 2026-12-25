@@ -54,10 +54,20 @@
        class="nav-link {{ request()->routeIs('landlord.settlements.*') ? 'active' : '' }}">
         <i class="bi bi-file-earmark-text"></i> Deposit Settlements
     </a>
+    <a href="{{ route('landlord.payment-submissions.index') }}"
+       class="nav-link {{ request()->routeIs('landlord.payment-submissions.*') ? 'active' : '' }}">
+        <i class="bi bi-check2-square"></i> Payments to Confirm
+    </a>
+    <a href="{{ route('landlord.payment-accounts.index') }}"
+       class="nav-link {{ request()->routeIs('landlord.payment-accounts.*') ? 'active' : '' }}">
+        <i class="bi bi-wallet2"></i> How You Get Paid
+    </a>
+    @if(config('payments.stk_enabled'))
     <a href="{{ route('landlord.mpesa-payments') }}"
        class="nav-link {{ request()->routeIs('landlord.mpesa-payments') ? 'active' : '' }}">
         <i class="bi bi-phone"></i> M-Pesa Payments
     </a>
+    @endif
     <a href="{{ route('landlord.maintenance.index') }}"
        class="nav-link {{ request()->routeIs('landlord.maintenance.*') ? 'active' : '' }}">
         <i class="bi bi-tools"></i> Maintenance
