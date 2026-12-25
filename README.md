@@ -59,7 +59,7 @@ docker compose down --volumes                    # stop and delete the database 
   `resources/js`.
 - Run `make:*` and Pint outside Docker: the source folders are read-only in the container.
 - Port 8000 taken? Set `APP_PORT=8001` in `.env` and run setup again.
-- Docker reads only `APP_PORT` and the `MPESA_*` values from your `.env`. Its other settings
+- Docker reads only `APP_PORT`, `PAYMENTS_STK_ENABLED` and the `MPESA_*` values from your `.env`. Its other settings
   are in `docker/app.env`; changing them needs another setup run.
 - To pick up security fixes, run `docker compose build --pull --no-cache`, then setup again.
   Check the packages with `composer audit` and `pnpm audit`.
@@ -87,8 +87,57 @@ database with the demo accounts, and builds the assets. Running it again keeps y
 data. To use MySQL instead, install `php8.4-mysql` and set `DB_CONNECTION=mysql` and the
 `DB_*` values in `.env`.
 
+### Free Demo on Vercel
+
+`Dockerfile.vercel` runs the app on Vercel's container runtime (beta, available on the free Hobby
+plan) with a free [TiDB Cloud Starter](https://tidbcloud.com) database, which is MySQL-compatible.
+
+1. Create a TiDB Cloud Starter instance and a database named `kejapad`. Choose the AWS N. Virginia
+   region if offered, because Vercel's default region is there.
+2. Create `.env.vercel` (ignored by git and by Vercel uploads):
+
+   ```env
+   APP_KEY=             # php artisan key:generate --show
+   APP_URL=https://your-project.vercel.app
+   DB_CONNECTION=mysql
+   DB_HOST=
+   DB_PORT=4000
+   DB_DATABASE=kejapad
+   DB_USERNAME=
+   DB_PASSWORD=
+   MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
+   DEMO_PASSWORD=       # password for the four demo accounts; choose a strong one
+   ```
+
+3. Create the tables and demo accounts from your computer:
+
+   ```bash
+   php artisan migrate --env=vercel --force
+   php artisan db:seed --env=vercel
+   ```
+
+4. Run `vercel link`, add `APP_KEY`, `APP_URL` and the five `DB_HOST`, `DB_PORT`, `DB_DATABASE`,
+   `DB_USERNAME` and `DB_PASSWORD` values under **Settings > Environment Variables**, then run
+   `vercel deploy --prod`.
+
+Run the migrations again after deploying new ones. This is a demo only: uploaded files are lost when
+Vercel replaces the container, uploads are limited to about 4.5 MB, scheduled jobs do not run, and
+emails are only written to the logs.
+
+### Rent Payments
+
+Tenants pay landlords directly. A landlord adds one or more of: M-Pesa number, Pochi la
+Biashara, till, paybill or bank account, under **How You Get Paid**. Each one applies to all
+their properties or to a single property. The tenant pays, enters the payment code, and the
+landlord confirms or rejects it under **Payments to Confirm**. Rent is credited only on
+confirmation. KejaPad cannot check the code with M-Pesa or the bank, so landlords must check
+their own account first.
+
 ### M-Pesa
 
+M-Pesa prompts (STK Push) are on in the sandbox, next to direct payment. With `MPESA_ENV=live`
+they are off unless you set `PAYMENTS_STK_ENABLED=true`, because every prompt pays into one
+shared shortcode.
 Configure the M-Pesa (Daraja) credentials in `.env` — see `.env.example` for the full
 `MPESA_*` list. With Docker, run setup again after changing them.
 
@@ -154,8 +203,8 @@ workflows run daily at their configured times in `routes/console.php`.
 
 ## Current Limits
 
-- **M-Pesa** runs in sandbox mode until live credentials are set. All rent goes to one
-  shared shortcode; there are no payouts to individual landlords.
+- **M-Pesa prompts** run in sandbox mode until live credentials are set, and are then off
+  unless enabled. Rent paid this way goes to one shared shortcode; there are no payouts to individual landlords.
 - **Email and SMS** are not delivered until providers are configured. By default, email is
   only written to the log.
 - **Utility charges** can be set up, billed and shown to tenants, but payments for them
