@@ -4,6 +4,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | M-Pesa prompt (STK Push)
+    |--------------------------------------------------------------------------
+    |
+    | On by default in the sandbox. All prompts pay into the one shortcode in
+    | config/mpesa.php, so with MPESA_ENV=live they stay off unless this is set
+    | to true. The callback keeps working either way, so a payment already in
+    | progress is still credited.
+    |
+    */
+
+    'stk_enabled' => filter_var(env('PAYMENTS_STK_ENABLED', env('MPESA_ENV', 'sandbox') !== 'live'), FILTER_VALIDATE_BOOLEAN),
+
+    /*
+    |--------------------------------------------------------------------------
     | Enabled payment methods
     |--------------------------------------------------------------------------
     |

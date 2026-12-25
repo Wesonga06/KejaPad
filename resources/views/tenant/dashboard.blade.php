@@ -60,7 +60,7 @@
                         <span>KES {{ number_format($currentRent->amount_paid, 0) }} of {{ number_format($currentRent->amount_due, 0) }} paid</span>
                         <span>{{ $isLate ? 'Was due' : 'Due' }} {{ $currentRent->due_date->format('j F') }}</span>
                     </p>
-                    <a href="{{ route('tenant.pay', $currentRent) }}" class="btn btn-gold btn-arrow">Pay via M-Pesa <x-arrow /></a>
+                    <a href="{{ route('tenant.pay', $currentRent) }}" class="btn btn-gold btn-arrow">Pay rent <x-arrow /></a>
                 @endif
 
                 @if($otherOwed > 0)
@@ -104,7 +104,7 @@
                 <div class="kp-row-main"><div class="kp-row-title">Total billed</div></div>
                 <strong>KES {{ number_format((float) $currentRent?->amount_due + (float) $utilityCharges->sum('amount'), 2) }}</strong>
             </div>
-            <p class="text-muted small mb-0 mt-2">The M-Pesa button pays rent only. Ask your landlord how to pay for utilities.</p>
+            <p class="text-muted small mb-0 mt-2">The Pay rent button is for rent only. Ask your landlord how to pay for utilities.</p>
         </section>
     @endif
 
