@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\AuditService;
 use App\Services\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -73,6 +74,13 @@ class SuperAdminSystemSettingsTest extends TestCase
         $this->assertSame('KejaPad Test', config('app.name'));
         $this->assertSame(7, config('rent.due_day'));
         $this->assertSame(30, config('alerts.vacancy.days'));
+    }
+
+    public function test_long_audit_descriptions_fit_the_column(): void
+    {
+        $log = app(AuditService::class)->record('settings.updated', str_repeat('a', 400));
+
+        $this->assertSame(255, strlen($log->description));
     }
 
     public function test_update_validates_required_fields(): void

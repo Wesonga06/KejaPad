@@ -98,7 +98,7 @@ class DatabaseSeeder extends Seeder
             'role' => $role,
             'status' => User::STATUS_APPROVED,
             'is_active' => true,
-            'password' => 'password',
+            'password' => env('DEMO_PASSWORD') ?: 'password',
         ]);
     }
 }

@@ -87,6 +87,43 @@ database with the demo accounts, and builds the assets. Running it again keeps y
 data. To use MySQL instead, install `php8.4-mysql` and set `DB_CONNECTION=mysql` and the
 `DB_*` values in `.env`.
 
+### Free Demo on Vercel
+
+`Dockerfile.vercel` runs the app on Vercel's container runtime (beta, available on the free Hobby
+plan) with a free [TiDB Cloud Starter](https://tidbcloud.com) database, which is MySQL-compatible.
+
+1. Create a TiDB Cloud Starter instance and a database named `kejapad`. Choose the AWS N. Virginia
+   region if offered, because Vercel's default region is there.
+2. Create `.env.vercel` (ignored by git and by Vercel uploads):
+
+   ```env
+   APP_KEY=             # php artisan key:generate --show
+   APP_URL=https://your-project.vercel.app
+   DB_CONNECTION=mysql
+   DB_HOST=
+   DB_PORT=4000
+   DB_DATABASE=kejapad
+   DB_USERNAME=
+   DB_PASSWORD=
+   MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
+   DEMO_PASSWORD=       # password for the four demo accounts; choose a strong one
+   ```
+
+3. Create the tables and demo accounts from your computer:
+
+   ```bash
+   php artisan migrate --env=vercel --force
+   php artisan db:seed --env=vercel
+   ```
+
+4. Run `vercel link`, add `APP_KEY`, `APP_URL` and the five `DB_HOST`, `DB_PORT`, `DB_DATABASE`,
+   `DB_USERNAME` and `DB_PASSWORD` values under **Settings > Environment Variables**, then run
+   `vercel deploy --prod`.
+
+Run the migrations again after deploying new ones. This is a demo only: uploaded files are lost when
+Vercel replaces the container, uploads are limited to about 4.5 MB, scheduled jobs do not run, and
+emails are only written to the logs.
+
 ### Rent Payments
 
 Tenants pay landlords directly. A landlord adds one or more of: M-Pesa number, Pochi la

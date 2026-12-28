@@ -1,0 +1,50 @@
+FROM node:24-alpine AS assets
+WORKDIR /app
+COPY package.json pnpm-lock.yaml .npmrc ./
+RUN corepack enable && pnpm install --frozen-lockfile
+COPY vite.config.js tailwind.config.js postcss.config.js ./
+COPY resources ./resources
+COPY public ./public
+RUN pnpm run build
+
+FROM dunglas/frankenphp:1-php8.4-alpine
+WORKDIR /app
+
+RUN apk add --no-cache ca-certificates \
+    && install-php-extensions gd pdo_mysql zip \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php.ini /usr/local/etc/php/conf.d/kejapad.ini
+COPY docker/Caddyfile /etc/frankenphp/Caddyfile
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --no-scripts --no-autoloader && composer clear-cache
+
+COPY . .
+COPY --from=assets /app/public/build ./public/build
+
+ENV PORT=80 \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr \
+    DB_CONNECTION=mysql \
+    DB_PORT=4000 \
+    MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt \
+    SESSION_DRIVER=database \
+    SESSION_SECURE_COOKIE=true \
+    CACHE_STORE=database \
+    QUEUE_CONNECTION=sync \
+    MAIL_MAILER=log \
+    EMAIL_VERIFICATION=false \
+    TRUSTED_PROXIES=*
+
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && ln -s /tmp storage/framework/cache/laravel-excel \
+    && composer dump-autoload --no-dev --no-interaction --optimize \
+    && php artisan storage:link \
+    && php artisan view:cache \
+    && chown -R www-data:www-data storage bootstrap/cache /config /data \
+    && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp
+
+USER www-data
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
