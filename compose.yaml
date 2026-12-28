@@ -8,6 +8,7 @@ x-app: &app
   environment:
     PHP_CLI_SERVER_WORKERS: 4
     APP_URL: http://localhost:${APP_PORT:-8000}
+    PAYMENTS_STK_ENABLED:
     MPESA_ENV:
     MPESA_CONSUMER_KEY:
     MPESA_CONSUMER_SECRET:

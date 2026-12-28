@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Mpesa\InitiatePaymentRequest;
 use App\Models\MpesaPayment;
+use App\Models\PaymentAccount;
+use App\Models\PaymentSubmission;
 use App\Models\Property;
 use App\Models\RentRecord;
 use App\Models\Tenant;
@@ -40,12 +42,23 @@ class MpesaController extends Controller
             ->latest()
             ->first();
 
-        return view('tenant.pay', compact('rent', 'tenant', 'pendingPayment'));
+        $promptEnabled = (bool) config('payments.stk_enabled', false);
+        $accounts = PaymentAccount::payable()
+            ->forProperty($rent->property)
+            ->orderBy('id')
+            ->get();
+        $awaiting = (float) PaymentSubmission::where('tenant_id', $rent->tenant_id)
+            ->where('status', PaymentSubmission::STATUS_PENDING)
+            ->sum('amount');
+
+        return view('tenant.pay', compact('rent', 'tenant', 'pendingPayment', 'promptEnabled', 'accounts', 'awaiting'));
     }
 
     // Initiate STK Push
     public function initiate(InitiatePaymentRequest $request, RentRecord $rent)
     {
+        abort_unless(config('payments.stk_enabled', false), 404);
+
         $tenant = auth()->user()->tenantProfile()->firstOrFail();
 
         $amount = min((float) $request->amount, $rent->balance());

@@ -24,7 +24,7 @@ class SendRentReminders extends Command
 
         $stats = $reminders->run($date);
 
-        $this->info("Reminders sent: {$stats['reminders']} (escalations: {$stats['escalations']}), skipped: {$stats['skipped']}.");
+        $this->info("Reminders sent: {$stats['reminders']} (escalations: {$stats['escalations']}), skipped: {$stats['skipped']}, held for a waiting payment: {$stats['held']}.");
 
         return self::SUCCESS;
     }

@@ -5,7 +5,7 @@
 @section('content')
     <div class="kp-page-header">
         <div>
-            <h2 class="kp-page-title">Pay rent via M-Pesa</h2>
+            <h2 class="kp-page-title">Pay rent</h2>
             <p class="kp-page-subtitle">
                 {{ $rent->monthName() }} {{ $rent->year }} &middot;
                 {{ $tenant->property->name }}, Unit {{ $tenant->unit->unit_number }}
@@ -44,7 +44,16 @@
                     <a href="{{ route('tenant.payments') }}" class="btn btn-outline-secondary">View payment history</a>
                 </div>
             @else
-                <div class="kp-card">
+                @if($awaiting > 0)
+                    <div class="alert alert-info">
+                        KES {{ number_format($awaiting, 2) }} is waiting for your landlord to confirm.
+                        <a href="{{ route('tenant.payments') }}">See what you reported</a>
+                    </div>
+                @endif
+                @include('tenant.partials.pay-direct')
+                @if($promptEnabled)
+                <div class="kp-card mt-3">
+                    <h2 class="kp-card-title mb-3">Or pay with an M-Pesa prompt</h2>
                     <form method="POST" action="{{ route('tenant.pay.initiate', $rent) }}" id="payForm">
                         @csrf
                         <div class="mb-3">
@@ -79,6 +88,7 @@
                         <li>Your payment is recorded automatically</li>
                     </ol>
                 </div>
+                @endif
             @endif
         </div>
     </div>

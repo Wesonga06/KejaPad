@@ -134,6 +134,16 @@ class Tenant extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function paymentSubmissions()
+    {
+        return $this->hasMany(PaymentSubmission::class);
+    }
+
+    public function waitingMpesaPayments()
+    {
+        return $this->hasMany(MpesaPayment::class)->where('status', 'pending')->whereNotNull('mpesa_receipt_number');
+    }
+
     // Reminders and formal notices issued to this tenant
     public function rentNotices()
     {

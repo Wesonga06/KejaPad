@@ -38,6 +38,24 @@
         </div>
     </div>
 
+    @if($submissions->isNotEmpty())
+        <div class="kp-card mb-3">
+            <h2 class="kp-card-title mb-3">Payments you reported</h2>
+            @foreach($submissions as $submission)
+                <div class="kp-row">
+                    <div class="kp-row-main">
+                        <div class="kp-row-title">KES {{ number_format((float) $submission->amount, 2) }} &middot; {{ $submission->reference }}</div>
+                        <div class="kp-row-meta">{{ $submission->payment_date->format('d M Y') }} to {{ $submission->paid_to }}</div>
+                        @if($submission->rejection_reason)
+                            <div class="kp-row-meta text-danger">Reason: {{ $submission->rejection_reason }}</div>
+                        @endif
+                    </div>
+                    <span class="kp-badge {{ $submission->statusBadgeClass() }}">{{ $submission->statusLabel() }}</span>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     <div class="kp-card mb-3">
         <h2 class="kp-card-title mb-3">Rent by period</h2>
         @if($ledger->isEmpty())
@@ -86,7 +104,7 @@
                                     @if($row->balance > 0)
                                         <a href="{{ route('tenant.pay', $row->record) }}"
                                            class="btn btn-sm btn-primary" style="white-space:nowrap;">
-                                            <i class="bi bi-phone me-1"></i> Pay
+                                            Pay
                                         </a>
                                     @else
                                         <span class="text-success" style="font-size:0.82rem;">

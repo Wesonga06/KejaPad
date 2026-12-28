@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Tenant\UpdateTenantProfileRequest;
+use App\Models\PaymentSubmission;
 use App\Models\RentRecord;
 use App\Services\PaymentBehaviourService;
 use App\Services\RentStatusService;
@@ -84,11 +85,18 @@ class TenantController extends Controller
         $totalBalance = $summary['outstanding'];
         $ledger = $status->breakdown($tenant);
         $payments = $tenant->payments()->latest('payment_date')->latest('id')->paginate(15);
+        $submissions = PaymentSubmission::where('tenant_id', $tenant->id)
+            ->where('status', '!=', PaymentSubmission::STATUS_CONFIRMED)
+            ->with('rentRecord')
+            ->latest('id')
+            ->take(10)
+            ->get();
         $utilityCharges = $tenant->utilityCharges()->orderByDesc('year')->orderByDesc('month')->orderBy('name')->paginate(15, ['*'], 'utilities_page')->withQueryString();
         $behaviour = $behaviour->indicators($tenant, now()->subMonths(6));
 
         return view('tenant.payments', compact(
             'tenant',
+            'submissions',
             'utilityCharges',
             'payments',
             'totalRecords',

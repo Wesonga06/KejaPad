@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\PaymentAccount;
 use App\Models\Property;
 use App\Models\Tenant;
 use App\Models\Unit;
@@ -75,6 +76,14 @@ class DatabaseSeeder extends Seeder
                 ->units()->attach($unit);
             $property->utilities()->create(['name' => 'Garbage', 'billing_type' => Utility::TYPE_FIXED, 'rate' => 300])
                 ->units()->attach($unit);
+
+            PaymentAccount::create([
+                'user_id' => $landlord->id,
+                'type' => PaymentAccount::TYPE_PAYBILL,
+                'account_name' => 'Demo Heights',
+                'number' => '000000',
+                'account_reference' => 'Your unit number',
+            ]);
 
             $deposits->ensureForTenant($tenant);
             $rent->generateForTenant($tenant, now()->month, now()->year);

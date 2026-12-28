@@ -1,7 +1,7 @@
 @php
     $features = [
         ['buildings', 'Properties and units', 'Track every block, unit, rent amount and vacancy. Add utility charges only to the units that need them.', 'wide'],
-        ['phone', 'M-Pesa rent', 'Tenants pay by STK Push. The rent record updates when M-Pesa confirms.', 'lime'],
+        ['phone', 'M-Pesa and bank rent', 'Tenants pay you directly and send the payment code. The rent record updates when you confirm it.', 'lime'],
         ['people', 'Tenants', 'Profiles, emergency contacts and full payment history. Move a tenant between units without losing their records.', ''],
         ['tools', 'Repairs', 'Tenants report. Caretakers fix and add photos. Each unit keeps its condition history.', ''],
         ['megaphone', 'Announcements', 'Post water, power and security notices to the right people.', ''],
@@ -11,16 +11,16 @@
     ];
     $roles = [
         ['Landlords', 'Run properties, tenants, rent and reports from one dashboard.'],
-        ['Tenants', 'Check your balance, pay by M-Pesa and report repairs.'],
+        ['Tenants', 'Check your balance, report rent payments and request repairs.'],
         ['Caretakers', 'See assigned jobs, update progress and keep a work history.'],
     ];
     $steps = [
         ['Create your account', 'Register as a landlord. We review and approve your account.', 'person-plus'],
         ['Add your properties', 'Create each property, then its units and their rent.', 'buildings'],
         ['Bring in tenants', 'Assign tenants to units, then create their login or invite their existing account.', 'people'],
-        ['Collect rent', 'Rent is billed on the 1st of each month. Tenants pay by M-Pesa.', 'phone'],
+        ['Collect rent', 'Rent is billed on the 1st of each month. Tenants pay you by M-Pesa or bank.', 'phone'],
     ];
-    $ticker = ['Rent collection', 'M-Pesa STK Push', 'Arrears', 'Deposits', 'Move-outs', 'Repairs', 'Inspections', 'Turnovers', 'Notices', 'Reports'];
+    $ticker = ['Rent collection', 'M-Pesa and bank payments', 'Arrears', 'Deposits', 'Move-outs', 'Repairs', 'Inspections', 'Turnovers', 'Notices', 'Reports'];
 @endphp
 <!DOCTYPE html>
 <html lang="en-KE">

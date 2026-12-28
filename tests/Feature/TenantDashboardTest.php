@@ -78,6 +78,6 @@ class TenantDashboardTest extends TestCase
             ->get(route('tenant.dashboard'))
             ->assertOk()
             ->assertSee('Rent overdue')
-            ->assertSee('Pay via M-Pesa');
+            ->assertSee('Pay rent');
     }
 }
