@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\RentRecord;
 use App\Models\Tenant;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 
 class RentGenerationService
 {
@@ -28,7 +29,7 @@ class RentGenerationService
         $dueDay = min(28, max(1, $dueDay ?? (int) config('rent.due_day', 3)));
         $dueDate = sprintf('%04d-%02d-%02d', $year, $month, $dueDay);
 
-        $query = Tenant::where('is_active', true)->with(['unit.utilities', 'transfers.fromUnit']);
+        $query = Tenant::where('is_active', true)->with(['unit.utilities', 'transfers.fromUnit', 'activeMoveOutRequest']);
 
         if (! empty($propertyIds)) {
             $query->whereIn('property_id', $propertyIds);
@@ -41,6 +42,12 @@ class RentGenerationService
         $query->chunkById(100, function ($tenants) use ($month, $year, $dueDate, &$created, &$skipped, &$creditApplied) {
             foreach ($tenants as $tenant) {
                 if (! $tenant->unit) {
+                    $skipped++;
+
+                    continue;
+                }
+
+                if ($tenant->expectedMoveOutDate()?->lt(Carbon::create($year, $month, 1))) {
                     $skipped++;
 
                     continue;

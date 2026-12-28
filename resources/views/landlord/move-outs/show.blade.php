@@ -10,7 +10,7 @@
             $moveOut->transitions()[$moveOut->status] ?? [],
             fn ($s) => in_array($s, ['under_review', 'awaiting_tenant_info', 'approved', 'rejected'], true)
         ));
-        $canClear = in_array($moveOut->status, ['approved', 'inspection_scheduled', 'inspection_completed', 'awaiting_clearance'], true);
+        $canClear = $moveOut->isApproved();
         $canAssign = in_array($moveOut->status, ['approved', 'inspection_scheduled'], true);
     @endphp
 
@@ -246,29 +246,39 @@
                 <div class="kp-card">
                     <div class="kp-card-header"><h2 class="kp-card-title">Final clearance</h2></div>
                     <p class="text-muted" style="font-size:0.85rem;">
-                        Clearing closes the tenancy and marks the unit vacant. Ensure the deposit has been settled.
+                        Clearing ends the tenancy and marks the unit vacant.
                     </p>
+                    @if($blocker)
+                        <div class="alert alert-warning">{{ $blocker }}</div>
+                    @endif
                     <form method="POST" action="{{ route('landlord.move-outs.clear', $moveOut) }}">
                         @csrf @method('PATCH')
                         <div class="mb-3">
                             <label class="form-label" for="actual_move_out_date">Actual move-out date</label>
                             <input type="date" name="actual_move_out_date" id="actual_move_out_date" class="form-control"
-                                   value="{{ old('actual_move_out_date', optional($moveOut->proposed_move_out_date)->toDateString()) }}" required>
+                                   value="{{ $closingDate }}" max="{{ today()->toDateString() }}" required>
+                            <div class="form-text">Clear the tenancy once they have left. If the date changes the amounts below, you will be asked to check them again.</div>
                             @error('actual_move_out_date')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="clearance_decision">Clearance decision</label>
                             <select name="clearance_decision" id="clearance_decision" class="form-select" required>
                                 <option value="cleared">Cleared</option>
-                                <option value="cleared_with_notes">Cleared with notes</option>
+                                <option value="cleared_with_notes" @selected(old('clearance_decision') === 'cleared_with_notes')>Cleared with notes</option>
                             </select>
+                            @error('clearance_decision')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="notes">Notes <span class="text-muted fw-normal">(required with "cleared with notes")</span></label>
                             <textarea name="notes" id="notes" rows="2" class="form-control">{{ old('notes') }}</textarea>
                             @error('notes')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                         </div>
-                        <button class="btn btn-success w-100">Complete &amp; Close Tenancy</button>
+                        @if($review)
+                            @include('landlord.partials.final-readings')
+                            <h3 class="kp-card-title mt-4 mb-3">What is still outstanding</h3>
+                            @include('landlord.partials.closing-review')
+                        @endif
+                        <button class="btn btn-success w-100" @disabled($blocker)>Complete &amp; Close Tenancy</button>
                     </form>
                 </div>
             @endif

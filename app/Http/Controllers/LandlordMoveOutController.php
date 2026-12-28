@@ -9,6 +9,8 @@ use App\Models\MoveOutRequest;
 use App\Models\Property;
 use App\Models\User;
 use App\Services\MoveOutService;
+use App\Services\TenancyClosingService;
+use App\Services\UtilityBillingService;
 use Illuminate\Http\Request;
 
 class LandlordMoveOutController extends Controller
@@ -67,7 +69,7 @@ class LandlordMoveOutController extends Controller
         return view('landlord.move-outs.index', compact('moveOuts', 'properties', 'stats'));
     }
 
-    public function show(MoveOutRequest $moveOut)
+    public function show(MoveOutRequest $moveOut, TenancyClosingService $closing, UtilityBillingService $utilities)
     {
         $this->authorize('view', $moveOut);
 
@@ -84,7 +86,22 @@ class LandlordMoveOutController extends Controller
         $deposit = $moveOut->tenant?->securityDeposit;
         $caretakers = $moveOut->property?->caretakers()->orderBy('name')->get() ?? collect();
 
-        return view('landlord.move-outs.show', compact('moveOut', 'deposit', 'caretakers'));
+        $review = null;
+        $blocker = null;
+        $meters = collect();
+        $closingDate = old('actual_move_out_date');
+
+        if (! is_string($closingDate) || ! strtotime($closingDate)) {
+            $closingDate = min($moveOut->proposed_move_out_date?->toDateString() ?? today()->toDateString(), today()->toDateString());
+        }
+
+        if ($moveOut->isApproved() && $moveOut->tenant?->is_active) {
+            $review = $closing->review($moveOut->tenant, $closingDate, $moveOut);
+            $blocker = $closing->blocker($moveOut->tenant);
+            $meters = $utilities->meters($moveOut->tenant, $moveOut->tenant->unit, $review->date->month, $review->date->year);
+        }
+
+        return view('landlord.move-outs.show', compact('moveOut', 'deposit', 'caretakers', 'review', 'blocker', 'meters', 'closingDate'));
     }
 
     public function review(ReviewMoveOutRequestRequest $request, MoveOutRequest $moveOut, MoveOutService $service)
@@ -113,6 +130,8 @@ class LandlordMoveOutController extends Controller
             'clearance_decision' => $request->clearance_decision,
             'actual_move_out_date' => $request->actual_move_out_date,
             'notes' => $request->notes,
+            'final_readings' => $request->validated('final_readings') ?? [],
+            'acknowledged' => $request->validated('acknowledged'),
         ]);
 
         return back()->with('success', 'Tenancy cleared and closed. The unit is now vacant.');

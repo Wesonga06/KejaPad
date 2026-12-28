@@ -109,14 +109,10 @@
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     @if($tenant->is_active)
-                                    <form method="POST"
-                                          action="{{ route('landlord.tenants.deactivate', $tenant) }}"
-                                          onsubmit="return confirm('Deactivate this tenant and free the unit?')">
-                                        @csrf @method('PATCH')
-                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Deactivate">
-                                            <i class="bi bi-person-x"></i>
-                                        </button>
-                                    </form>
+                                    <a href="{{ route('landlord.tenants.close', $tenant) }}"
+                                       class="btn btn-sm btn-outline-warning" title="End tenancy" aria-label="End tenancy">
+                                        <i class="bi bi-person-x"></i>
+                                    </a>
                                     @endif
                                 </div>
                             </td>

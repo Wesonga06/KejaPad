@@ -25,6 +25,9 @@
                 <p class="kp-page-subtitle">
                     {{ $tenant->property->name }}, Unit {{ $tenant->unit->unit_number }}
                     <span class="badge ms-1 {{ $tenant->is_active ? 'bg-success' : 'bg-secondary' }}">{{ $tenant->is_active ? 'Active tenant' : 'Inactive' }}</span>
+                    @if($tenant->is_active && $tenant->expectedMoveOutDate())
+                        <br>Expected to leave on {{ $tenant->expectedMoveOutDate()->format('d M Y') }}. Monthly rent stops after {{ $tenant->expectedMoveOutDate()->format('F Y') }}.
+                    @endif
                 </p>
             </div>
         </div>
@@ -32,6 +35,7 @@
             <a href="{{ route('landlord.tenants.edit', $tenant) }}" class="btn btn-outline-secondary">Edit details</a>
             @if($tenant->is_active)
                 <a href="{{ route('landlord.tenants.move.create', $tenant) }}" class="btn btn-outline-secondary">Move to another unit</a>
+                <a href="{{ route('landlord.tenants.close', $tenant) }}" class="btn btn-outline-secondary">End tenancy</a>
             @endif
             <a href="#payments" class="btn btn-primary btn-arrow">Record payment <x-arrow /></a>
         </div>

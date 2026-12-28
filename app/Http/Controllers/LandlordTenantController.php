@@ -199,38 +199,6 @@ class LandlordTenantController extends Controller
             ->with('success', 'Tenant updated successfully.');
     }
 
-    // Deactivate tenant
-    public function deactivate(Tenant $tenant)
-    {
-        $this->authorize('deactivate', $tenant);
-
-        $unitVacant = false;
-
-        DB::transaction(function () use ($tenant, &$unitVacant) {
-            $tenant = Tenant::query()->whereKey($tenant->id)->lockForUpdate()->firstOrFail();
-            $unit = Unit::query()->whereKey($tenant->unit_id)->lockForUpdate()->firstOrFail();
-
-            $tenant->update([
-                'is_active' => false,
-                'invited_user_id' => null,
-                'move_out_date' => now()->toDateString(),
-            ]);
-
-            $anotherActiveTenant = Tenant::where('unit_id', $unit->id)
-                ->where('is_active', true)
-                ->exists();
-
-            if (! $anotherActiveTenant) {
-                $unit->update(['status' => 'vacant']);
-                $unitVacant = true;
-            }
-        });
-
-        return back()->with('success', $unitVacant
-            ? 'Tenant deactivated and unit marked as vacant.'
-            : 'Tenant deactivated. The unit remains assigned to another active tenancy.');
-    }
-
     // Show tenant details, rent ledger, arrears breakdown, behaviour + notices
     public function show(Tenant $tenant, RentStatusService $status, PaymentBehaviourService $behaviour)
     {

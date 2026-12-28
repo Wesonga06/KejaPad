@@ -45,6 +45,7 @@ use App\Http\Controllers\SuperAdmin\SystemReportController;
 use App\Http\Controllers\SuperAdmin\SystemSettingController;
 use App\Http\Controllers\SuperAdmin\TurnoverController as SuperAdminTurnoverController;
 use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\TenancyClosingController;
 use App\Http\Controllers\TenantAnnouncementController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantDepositController;
@@ -202,7 +203,8 @@ Route::middleware(array_merge(['auth', 'role:landlord', 'landlord.approved'], $v
     Route::delete('/tenants/{tenant}/invitation', [TenantInvitationController::class, 'destroy'])->name('tenants.invitation.destroy');
     Route::get('/tenants/{tenant}/move', [UnitTransferController::class, 'create'])->name('tenants.move.create');
     Route::post('/tenants/{tenant}/move', [UnitTransferController::class, 'store'])->name('tenants.move.store');
-    Route::patch('/tenants/{tenant}/deactivate', [LandlordTenantController::class, 'deactivate'])->name('tenants.deactivate');
+    Route::get('/tenants/{tenant}/close', [TenancyClosingController::class, 'create'])->name('tenants.close');
+    Route::patch('/tenants/{tenant}/deactivate', [TenancyClosingController::class, 'store'])->name('tenants.deactivate');
     Route::get('/properties/{property}/get-units', [LandlordTenantController::class, 'getUnits'])->name('properties.get-units');
 
     // Tenant rent account: payments + notices
